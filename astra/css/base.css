@@ -142,3 +142,19 @@ body.in .curtain{clip-path:inset(0 0 100% 0);transition-duration:.55s}
 .ca.ok{border-color:rgba(74,222,128,.5);color:var(--ok)}
 .ca.soon{cursor:default;opacity:.7}.ca.soon svg{display:none}.ca.soon{padding-right:14px}
 @media (max-width:520px){.ca span{display:none}.ca,.ca.soon{padding:0 4px;gap:0}.ca svg{display:none}}
+
+/* ---------- site-wide background effects (injected by site.js) ---------- */
+body{background:transparent}
+.fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
+.fx-grid{position:absolute;inset:-64px 0 0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 50% 40%,#000 10%,transparent 75%);animation:fxgrid 9s linear infinite}
+@keyframes fxgrid{to{transform:translateY(64px)}}
+.fx-blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 62%);will-change:transform}
+.fx-blob.a{left:-25vmax;top:-30vmax;animation:fxa 26s ease-in-out infinite alternate}
+.fx-blob.b{right:-30vmax;bottom:-35vmax;animation:fxb 32s ease-in-out infinite alternate}
+@keyframes fxa{to{transform:translate(38vmax,26vmax) scale(1.2)}}
+@keyframes fxb{to{transform:translate(-34vmax,-30vmax) scale(.85)}}
+.fx-glow{position:absolute;left:0;top:0;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.075),rgba(255,255,255,.02) 40%,transparent 65%);opacity:0;transition:opacity .6s;will-change:transform}
+.fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.fx-grain{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fx-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
+@media (prefers-reduced-motion:reduce){.fx-grid,.fx-blob{animation:none}}
