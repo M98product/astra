@@ -1,6 +1,8 @@
-// Shared: sticky header state, mobile menu, scroll reveal, toast.
+// Shared: header, mobile menu, scroll reveal, toast, page transitions, 3D tilt.
 (() => {
-  const bar = document.getElementById('bar') || document.querySelector('.bar');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const bar = document.getElementById('bar');
   const onScroll = () => bar && bar.classList.toggle('scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
@@ -21,4 +23,34 @@
     const t = document.getElementById('toast'); if (!t) return;
     t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200);
   };
+
+  /* ---------- page transitions: curtain out, then navigate; curtain lifts on arrival ---------- */
+  if (!still) {
+    try { if (sessionStorage.getItem('astra.nav')) { sessionStorage.removeItem('astra.nav'); document.body.classList.add('in'); setTimeout(() => document.body.classList.remove('in'), 700); } } catch {}
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' || a.hasAttribute('download')) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin) return;
+      if (u.pathname === location.pathname && u.search === location.search) return; // same page / hash link
+      e.preventDefault();
+      try { sessionStorage.setItem('astra.nav', '1'); } catch {}
+      document.body.classList.add('out');
+      setTimeout(() => { location.href = u.href; }, 430);
+    });
+    addEventListener('pageshow', (e) => { if (e.persisted) document.body.classList.remove('out'); });
+  }
+
+  /* ---------- 3D tilt + spotlight on [data-tilt] ---------- */
+  if (fine && !still) {
+    document.querySelectorAll('[data-tilt]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.classList.add('live');
+        el.style.setProperty('--ry', `${(x - 0.5) * 12}deg`); el.style.setProperty('--rx', `${(0.5 - y) * 12}deg`);
+        el.style.setProperty('--mx', `${x * 100}%`); el.style.setProperty('--my', `${y * 100}%`);
+      });
+      el.addEventListener('pointerleave', () => { el.classList.remove('live'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+  }
 })();

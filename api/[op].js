@@ -3,7 +3,7 @@ import { handle } from '../lib/router.js';
 
 export default async function handler(req, res) {
   const { op, ...query } = req.query || {};
-  if (req.method !== 'GET' && req.method !== 'POST') { res.status(405).json({ ok: false, error: { code: 'METHOD', message: 'GET ou POST uniquement.' } }); return; }
+  if (req.method !== 'GET' && req.method !== 'POST') { res.status(405).json({ ok: false, error: { code: 'METHOD', message: 'GET or POST only.' } }); return; }
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }

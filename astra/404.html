@@ -1,28 +1,51 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Page introuvable — Astra Sentinel</title>
-<meta name="description" content="Page introuvable.">
+<title>Page not found — Astra Sentinel</title>
+<meta name="description" content="Page not found.">
 <meta name="theme-color" content="#0b0b0b">
-<meta property="og:title" content="Page introuvable — Astra Sentinel">
-<meta property="og:description" content="Page introuvable.">
+<meta property="og:title" content="Page not found — Astra Sentinel">
+<meta property="og:description" content="Page not found.">
 <meta property="og:image" content="/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/icon-512.png">
 <link rel="preload" href="/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/base.css?v=1">
-
+<link rel="stylesheet" href="/css/base.css?v=2">
+<link rel="stylesheet" href="/css/site.css?v=2">
 </head>
 <body>
-<header class="bar" id="bar"><a class="logo" href="/" aria-label="Astra Sentinel, accueil"><svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg><b>astra</b><span>sentinel</span></a></header>
-<main class="wrap" style="padding:120px 0;text-align:center;flex:1">
-  <svg viewBox="100 100 312 312" style="width:56px;height:56px;margin:0 auto 28px;color:var(--t3)" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg>
-  <h1 style="font-size:44px;letter-spacing:-.04em">Page introuvable.</h1>
-  <p class="muted" style="margin:14px 0 28px">Cette page n'existe pas ou a été déplacée.</p>
-  <a class="btn primary" href="/">Retour à l'accueil</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" id="bar">
+  <a class="logo" href="/" aria-label="Astra Sentinel, home"><svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg><b>astra</b><span>sentinel</span></a>
+  <nav class="nav" id="nav" aria-label="Main"><a href="/">Home</a><a href="/how">How it works</a><a href="/security">Security</a><a href="/docs">Docs</a></nav>
+  <div class="bar-r">
+    <a class="btn ghost sm hide-sm" href="/app?demo=1">Live demo</a>
+    <a class="btn primary sm" href="/app">Launch app</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+  </div>
+</header>
+<main id="main" class="wrap" style="padding:140px 0;text-align:center;flex:1">
+  <svg viewBox="100 100 312 312" style="width:60px;height:60px;margin:0 auto 28px;color:var(--t3)" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg>
+  <h1 style="font-size:clamp(40px,6vw,72px)">Page not found<em>.</em></h1>
+  <p class="muted" style="margin:16px 0 30px">This page does not exist or has moved.</p>
+  <a class="btn primary" href="/">Back to home</a>
 </main>
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="/" aria-label="Astra Sentinel, home"><svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg><b>astra</b><span>sentinel</span></a>
+      <p style="margin-top:14px">Beta. Astra Sentinel is a non-custodial wallet: only you hold your recovery phrase. Try it on Robinhood Chain Testnet first. Nothing on this site is investment advice. Not affiliated with Robinhood Markets, Inc.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/how">How it works</a><a href="/security">Security</a><a href="/docs">Docs</a><a href="/app">App</a><a href="/app?demo=1">Demo</a>
+    </nav>
+  </div>
+</footer>
+<div class="curtain" aria-hidden="true"><svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/site.js?v=2"></script>
 </body></html>

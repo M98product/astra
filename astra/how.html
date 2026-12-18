@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it works — Astra Sentinel</title>
+<meta name="description" content="From wallet creation to a signed transaction: how Astra Sentinel analyses every transaction before you sign.">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:title" content="How it works — Astra Sentinel">
+<meta property="og:description" content="From wallet creation to a signed transaction: how Astra Sentinel analyses every transaction before you sign.">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-512.png">
+<link rel="preload" href="/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/base.css?v=2">
+<link rel="stylesheet" href="/css/site.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" id="bar">
+  <a class="logo" href="/" aria-label="Astra Sentinel, home"><svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg><b>astra</b><span>sentinel</span></a>
+  <nav class="nav" id="nav" aria-label="Main"><a href="/">Home</a><a href="/how" aria-current="page">How it works</a><a href="/security">Security</a><a href="/docs">Docs</a></nav>
+  <div class="bar-r">
+    <a class="btn ghost sm hide-sm" href="/app?demo=1">Live demo</a>
+    <a class="btn primary sm" href="/app">Launch app</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span></button>
+  </div>
+</header>
+<main id="main">
+
+<section class="phero">
+  <canvas class="phero-3d" data-shape="stack" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="kicker" data-reveal>How it works</p>
+    <h1 data-reveal style="--d:1">Four steps. No key ever leaves you<em>.</em></h1>
+    <p class="lead" data-reveal style="--d:2">Astra sits between the transaction and your signature. Here is exactly what happens, in order.</p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap how">
+    <ol class="how-steps" id="howSteps">
+      <li class="on" data-i="0"><span class="n">01</span><h3>Create your wallet</h3><p>A Robinhood Chain address is generated in your browser, with a 12-word recovery phrase only you know. It is encrypted with your password before it is stored.</p></li>
+      <li data-i="1"><span class="n">02</span><h3>Prepare a transaction</h3><p>Sending ETH, approving a token, calling a contract: everything goes through the same checkpoint. Nothing is signed at this stage.</p></li>
+      <li data-i="2"><span class="n">03</span><h3>Astra analyses</h3><p>The call is decoded, simulated on the network, and the destination and contract are checked. A verdict lands: safe, caution or blocked.</p></li>
+      <li data-i="3"><span class="n">04</span><h3>You decide</h3><p>If all is clear, you sign on your device. If not, Astra stops you and Astra Core tells you why. Overriding a block requires typing a confirmation.</p></li>
+    </ol>
+    <div class="stack-wrap" aria-hidden="true"><div class="stack" id="stack">
+      <div class="layer on" style="--z:-165">Wallet</div><div class="layer" style="--z:-55">Transaction</div><div class="layer" style="--z:55">Astra Core</div><div class="layer" style="--z:165">Signature</div>
+    </div></div>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-intro"><p class="kicker" data-reveal>Detection</p><h2 data-reveal>What Astra looks for<em>.</em></h2><p data-reveal style="--d:1">Verdicts come from fixed rules applied to on-chain facts. Red rules block, amber rules ask for caution.</p></div>
+    <div class="rules" data-reveal>
+      <div><b>Approval to a plain wallet</b><p>The spender is not a contract. Legitimate protocols almost never ask for this.</p></div>
+      <div><b>Poisoned address</b><p>The destination shares its first and last four characters with one of your contacts, but is a different address.</p></div>
+      <div><b>setApprovalForAll</b><p>An operator would gain control of every NFT you hold in a collection.</p></div>
+      <div><b>Failing simulation</b><p><code>eth_estimateGas</code> reverts: the network would reject the transaction and you would lose the fees.</p></div>
+      <div><b>Flagged address</b><p>The Robinhood Chain explorer marks the destination or spender as fraudulent.</p></div>
+      <div><b>Insufficient balance</b><p>The amount is larger than what the account holds.</p></div>
+      <div class="w"><b>Unlimited approval</b><p>A contract could spend all of a token, forever. Escalates to a block when the spender is unverified.</p></div>
+      <div class="w"><b>Permit-style signature</b><p>Approvals that are easy to miss, favoured by drainers.</p></div>
+      <div class="w"><b>Unverified contract</b><p>No published source code on the explorer.</p></div>
+      <div class="w"><b>Unknown function or large amount</b><p>A call Astra cannot decode, or a transfer moving half your balance or more.</p></div>
+    </div>
+  </div>
+</section>
+<section class="final">
+  <div class="wrap">
+    <svg class="cube" viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg>
+    <h2 data-reveal>See it with your own eyes.</h2>
+    <p data-reveal style="--d:1">The demo runs simulated attacks against a fictional wallet. Nothing is sent.</p>
+    <div class="cta" data-reveal style="--d:2"><a class="btn primary lg" href="/app">Create my wallet <span class="arr"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a><a class="btn ghost lg" href="/app?demo=1">Try the demo</a></div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="/" aria-label="Astra Sentinel, home"><svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg><b>astra</b><span>sentinel</span></a>
+      <p style="margin-top:14px">Beta. Astra Sentinel is a non-custodial wallet: only you hold your recovery phrase. Try it on Robinhood Chain Testnet first. Nothing on this site is investment advice. Not affiliated with Robinhood Markets, Inc.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/how">How it works</a><a href="/security">Security</a><a href="/docs">Docs</a><a href="/app">App</a><a href="/app?demo=1">Demo</a>
+    </nav>
+  </div>
+</footer>
+<div class="curtain" aria-hidden="true"><svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/site.js?v=2"></script>
+<script src="/js/pages.js?v=2"></script>
+</body>
+</html>

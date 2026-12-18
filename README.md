@@ -2,7 +2,7 @@
 
 Wallet non-custodial sur **Robinhood Chain** (L2 Ethereum, Arbitrum Orbit, gas en ETH). Chaque transaction est analysée **avant la signature** : décodage, simulation on-chain, détection des autorisations piégées et des adresses empoisonnées, score d'exposition quantique. **Astra Core**, l'assistant intégré, explique chaque verdict en français.
 
-- `/` : site de présentation
+- `/`, `/how`, `/security`, `/docs` : site de présentation (en anglais)
 - `/app` : l'application (création du wallet, envoi, réception, analyse, Astra Core, réglages)
 - `/app?demo=1` : la démo (wallet fictif, attaques simulées en direct, rien n'est envoyé)
 
@@ -11,7 +11,7 @@ Wallet non-custodial sur **Robinhood Chain** (L2 Ethereum, Arbitrum Orbit, gas e
 ### En local
 
 ```bash
-cp .env.example .env      # puis renseigner XAI_API_KEY
+cp .env.example .env      # puis renseigner GROQ_API_KEY
 npm run dev               # → http://localhost:3000
 npm test                  # tests du moteur de règles et des routes
 ```
@@ -27,8 +27,8 @@ Ajoutez les variables dans **Vercel → Project → Settings → Environment Var
 
 | Variable | Obligatoire | Rôle |
 |---|---|---|
-| `XAI_API_KEY` | Pour le chat | Clé de l'API xAI (https://console.x.ai). Fait fonctionner Astra Core. Sans elle, le pare-feu marche quand même, seul le chat est désactivé (la démo répond alors avec des réponses préparées). |
-| `XAI_MODEL` | Non | Modèle utilisé (défaut `grok-4`). |
+| `GROQ_API_KEY` | Pour le chat | Clé de l'API Groq (https://console.groq.com/keys). Fait fonctionner Astra Core. Sans elle, le pare-feu marche quand même, seul le chat est désactivé (la démo répond alors avec des réponses préparées). |
+| `GROQ_MODEL` | Non | Modèle utilisé (défaut `llama-3.3-70b-versatile`). |
 | `ROBINHOOD_RPC_MAINNET` / `ROBINHOOD_RPC_TESTNET` | Recommandé en production | RPC dédiés (Alchemy, Chainstack, QuickNode…). Sans valeur : RPC publics de Robinhood Chain, partagés et limités. |
 | `RATE_LIMIT_PER_MIN` / `CHAT_LIMIT_PER_MIN` | Non | Limites par IP (120 et 12 par défaut). |
 
@@ -43,15 +43,15 @@ Toutes ces valeurs restent côté serveur : le navigateur ne les voit jamais.
 
 ## Comment ça marche
 
-1. **Création du wallet** dans le navigateur (`ethers.Wallet.createRandom`) : 12 mots, vérification de 3 mots, puis chiffrement **AES-256-GCM** avec une clé dérivée du mot de passe par **PBKDF2-SHA256, 600 000 itérations** (Web Crypto). Seule la version chiffrée est stockée, dans `localStorage`. Deux adresses sont dérivées : **Principal** (`m/44'/60'/0'/0/0`) et **Coffre** (`…/0/1`).
+1. **Création du wallet** dans le navigateur (`ethers.Wallet.createRandom`) : 12 mots, vérification de 3 mots, puis chiffrement **AES-256-GCM** avec une clé dérivée du mot de passe par **PBKDF2-SHA256, 600 000 itérations** (Web Crypto). Seule la version chiffrée est stockée, dans `localStorage`. Deux adresses sont dérivées : **Main** (`m/44'/60'/0'/0/0`) et **Vault** (`…/0/1`).
 2. **Analyse avant signature** (`POST /api/analyze`) : le serveur lit la chaîne (code du destinataire, solde, simulation `eth_estimateGas`, fiche Blockscout si disponible) puis applique des règles déterministes (`lib/analyze.js`) : autorisation illimitée, autorisation donnée à un wallet, `setApprovalForAll`, Permit, adresse sosie d'un contact connu, contrat non vérifié, simulation en échec, solde insuffisant, etc.
-3. **Verdict** : sûr / prudence / bloqué. En cas de blocage, signer exige de taper `JE SIGNE QUAND MÊME`.
+3. **Verdict** : sûr / prudence / bloqué. En cas de blocage, signer exige de taper `SIGN ANYWAY`.
 4. **Astra Core** (`POST /api/chat`) reçoit le verdict comme contexte et l'explique. Il ne décide jamais du verdict.
 5. **Signature** sur l'appareil, puis diffusion via `/api/rpc`, un proxy JSON-RPC qui n'accepte que des méthodes de lecture et `eth_sendRawTransaction`.
 
 ### Score quantique
 
-Tout compte ECDSA peut en théorie être cassé par un ordinateur quantique suffisant **une fois sa clé publique connue**, c'est-à-dire après sa première signature. Le score (`/api/quantum`) part de 90 (jamais 100 : ECDSA n'est pas post-quantique), perd 45 points si l'adresse a déjà signé et 10 de plus si des fonds y dorment. D'où l'adresse **Coffre** : elle reçoit sans jamais signer.
+Tout compte ECDSA peut en théorie être cassé par un ordinateur quantique suffisant **une fois sa clé publique connue**, c'est-à-dire après sa première signature. Le score (`/api/quantum`) part de 90 (jamais 100 : ECDSA n'est pas post-quantique), perd 45 points si l'adresse a déjà signé et 10 de plus si des fonds y dorment. D'où l'adresse **Vault** : elle reçoit sans jamais signer.
 
 ## API
 
@@ -69,7 +69,7 @@ Tout compte ECDSA peut en théorie être cassé par un ordinateur quantique suff
 
 | Chemin | Contenu |
 |---|---|
-| `astra/` | Site statique : `index.html`, `app.html`, `404.html`, `css/`, `js/`, `img/`, `fonts/` (Geist, OFL), `vendor/` (ethers 6.13.4, qrcode-generator 1.4.4) |
+| `astra/` | Site statique : `index.html`, `how.html`, `security.html`, `docs.html`, `app.html`, `404.html`, `css/`, `js/`, `img/`, `fonts/` (Geist, OFL), `vendor/` (ethers 6.13.4, qrcode-generator 1.4.4) |
 | `api/[op].js` | Point d'entrée Vercel |
 | `lib/` | `router.js`, `chain.js` (RPC + explorateur), `analyze.js` (règles + score quantique), `ai.js` (Astra Core) |
 | `scripts/dev.mjs` | Serveur local |
