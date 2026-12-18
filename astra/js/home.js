@@ -26,60 +26,60 @@
     hero.addEventListener('click', (e) => { if (!e.target.closest('a,button') && inside) fire(); });
   }
 
-  /* ---------- the statue as living dust: assembles, breathes, parts around the cursor, dissolves on scroll ---------- */
+  /* ---------- starlight traced along the statue's contours. The statue never moves; only light does. ---------- */
   const dust = document.getElementById('dust');
   if (dust && archer && !still) {
     archer.classList.add('boot');
     const ctx = dust.getContext('2d'), img = new Image();
-    let W = 0, H = 0, dpr = 1, P = null, B0, B1, B2, n = 0, t0 = 0, vis = true, gone = 0, ptr = { x: -9999, y: -9999, on: false }, waves = [];
-    const PAD = 0.08; // canvas overflows the statue box by 8% on each side
-    const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = dust.clientWidth; H = dust.clientHeight; dust.width = W * dpr; dust.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    let W = 0, H = 0, dpr = 1, P = null, n = 0, t0 = 0, vis = true, gone = 0, on = 0;
+    const ptr = { x: -9999, y: -9999, tx: -9999, ty: -9999, in: false }, rip = [];
+    const PAD = 0.08, LV = 5, B = [], C = new Int32Array(LV);
+    const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = dust.clientWidth; H = dust.clientHeight; dust.width = W * dpr; dust.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     const build = () => {
-      const sw = 210, sh = Math.round(sw * img.height / img.width), oc = document.createElement('canvas'); oc.width = sw; oc.height = sh;
+      // sample points where the statue has detail (edges, folds), not uniformly: the light draws the sculpture
+      const sw = 300, sh = Math.round(sw * img.height / img.width), oc = document.createElement('canvas'); oc.width = sw; oc.height = sh;
       const o = oc.getContext('2d', { willReadFrequently: true }); o.drawImage(img, 0, 0, sw, sh);
-      const d = o.getImageData(0, 0, sw, sh).data, pts = [];
-      for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const al = d[(y * sw + x) * 4 + 3]; if (al > 46 && Math.random() < 0.12 + al / 255 * 0.36) pts.push(x / sw, y / sh, al / 255); }
-      n = pts.length / 3; P = new Float32Array(n * 8); B0 = new Float32Array(n * 2); B1 = new Float32Array(n * 2); B2 = new Float32Array(n * 2); // hx hy x y vx vy a seed
-      for (let i = 0; i < n; i++) {
-        const k = i * 8, ang = Math.random() * 6.283, r = 0.6 + Math.random() * 0.9;
-        P[k] = pts[i * 3]; P[k + 1] = pts[i * 3 + 1];
-        P[k + 2] = 0.55 + Math.cos(ang) * r; P[k + 3] = 0.4 + Math.sin(ang) * r; // scattered start
-        P[k + 6] = pts[i * 3 + 2]; P[k + 7] = Math.random();
+      const d = o.getImageData(0, 0, sw, sh).data, A = (x, y) => d[(y * sw + x) * 4 + 3], pts = [];
+      for (let y = 1; y < sh - 1; y++) for (let x = 1; x < sw - 1; x++) {
+        const gx = A(x + 1, y) - A(x - 1, y), gy = A(x, y + 1) - A(x, y - 1), g = Math.min(1, Math.sqrt(gx * gx + gy * gy) / 150), a = A(x, y) / 255;
+        if (a > 0.1 && Math.random() < g * g * 0.5 + a * 0.012) pts.push((x + Math.random() - 0.5) / sw, (y + Math.random() - 0.5) / sh, 0.35 + g * 0.65);
       }
-      t0 = performance.now(); setTimeout(() => archer.classList.remove('boot'), 300); requestAnimationFrame(frame);
+      n = pts.length / 3; P = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) { P[i * 4] = pts[i * 3]; P[i * 4 + 1] = pts[i * 3 + 1]; P[i * 4 + 2] = pts[i * 3 + 2]; P[i * 4 + 3] = Math.random(); }
+      for (let l = 0; l < LV; l++) B[l] = new Float32Array(n * 2);
+      t0 = performance.now(); setTimeout(() => archer.classList.remove('boot'), 200); requestAnimationFrame(frame);
     };
     const frame = (now) => {
       if (!vis) return;
       const t = (now - t0) / 1000, iw = W / (1 + PAD * 2), ih = H / (1 + PAD * 2), ox = W * PAD / (1 + PAD * 2), oy = H * PAD / (1 + PAD * 2);
-      ctx.clearRect(0, 0, W, H);
-      const R = iw * 0.17, R2 = R * R, px = ptr.x, py = ptr.y;
-      let c0 = 0, c1 = 0, c2 = 0;
+      ptr.x += (ptr.tx - ptr.x) * 0.14; ptr.y += (ptr.ty - ptr.y) * 0.14; on += ((ptr.in ? 1 : 0) - on) * 0.07;
+      ctx.clearRect(0, 0, W, H); C.fill(0);
+      const R = iw * 0.24, R2 = R * R, wavePos = (t * 0.22) % 2.6 - 0.5, fade = 1 - gone;
       for (let i = 0; i < n; i++) {
-        const k = i * 8, a = P[k + 6], sd = P[k + 7];
-        // home, with a slow breath and an upward drift as the page scrolls away
-        const g = gone * (0.4 + sd * 1.6);
-        const hx = ox + (P[k] + Math.sin(t * 0.5 + sd * 30) * 0.0016 + (sd - 0.5) * g * 0.5) * iw;
-        const hy = oy + (P[k + 1] + Math.cos(t * 0.4 + sd * 20) * 0.0016 - g * 0.55) * ih;
-        let x = P[k + 2] * iw + ox, y = P[k + 3] * ih + oy;
-        const kk = t > sd * 1.1 + P[k + 1] * 0.5 ? 0.045 : 0; // staggered assembly, top first
-        let vx = P[k + 4] * 0.86 + (hx - x) * kk, vy = P[k + 5] * 0.86 + (hy - y) * kk;
-        if (ptr.on) { const dx = x - px, dy = y - py, d2 = dx * dx + dy * dy; if (d2 < R2) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 3.4; vx += dx / d * f - dy / d * f * 0.6; vy += dy / d * f + dx / d * f * 0.6; } }
-        for (let w = 0; w < waves.length; w++) { const wv = waves[w], dx = x - wv.x, dy = y - wv.y, d = Math.sqrt(dx * dx + dy * dy) || 1, band = Math.abs(d - wv.r); if (band < 26) { const f = (1 - band / 26) * wv.p; vx += dx / d * f; vy += dy / d * f; } }
-        x += vx; y += vy; P[k + 2] = (x - ox) / iw; P[k + 3] = (y - oy) / ih; P[k + 4] = vx; P[k + 5] = vy;
-        const wv = P[k] + P[k + 1] * 0.6 - ((t * 0.3) % 2.4 - 0.4), band = Math.exp(-wv * wv / 0.006); // a wave of light running through the points
-        const tw = a * (0.72 + 0.28 * Math.sin(t * (1.2 + sd * 2.4) + sd * 40)) + band * 0.6;
-        if (tw > 0.7) { B2[c2++] = x; B2[c2++] = y; } else if (tw > 0.42) { B1[c1++] = x; B1[c1++] = y; } else { B0[c0++] = x; B0[c0++] = y; }
+        const k = i * 4, ux = P[k], uy = P[k + 1], a = P[k + 2], sd = P[k + 3];
+        const born = Math.min(1, Math.max(0, (t * 0.75 - uy * 0.8 - sd * 0.25) * 3)); if (born <= 0) continue; // drawn in from the top, like light settling
+        let x = ox + ux * iw, y = oy + uy * ih;
+        let br = a * (0.3 + 0.2 * Math.sin(t * (0.8 + sd * 1.8) + sd * 50));          // quiet shimmer
+        const w = ux + uy * 0.55 - wavePos; br += Math.exp(-w * w / 0.004) * 0.75 * a;   // a glint travelling along the contours
+        const dx = x - ptr.x, dy = y - ptr.y, d2 = dx * dx + dy * dy;
+        if (d2 < R2 && on > 0.01) { const q = 1 - Math.sqrt(d2) / R, f = q * q * on; br += f * 1.1; x += dx * f * 0.05; y += dy * f * 0.05; } // the light gathers under the cursor
+        for (let r = 0; r < rip.length; r++) { const rp = rip[r], dd = Math.sqrt((x - rp.x) * (x - rp.x) + (y - rp.y) * (y - rp.y)) - rp.r; if (dd > -70 && dd < 12) br += (1 - Math.abs(dd + 29) / 41) * rp.p; }
+        br *= born * fade; if (br < 0.06) continue;
+        const l = br > 1 ? 4 : br > 0.7 ? 3 : br > 0.45 ? 2 : br > 0.22 ? 1 : 0, bb = B[l]; bb[C[l]++] = x; bb[C[l]++] = y;
       }
-      const draw = (B, c, col, s) => { ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < c; i += 2) ctx.rect(B[i], B[i + 1], s, s); ctx.fill(); };
-      draw(B0, c0, 'rgba(247,247,243,.34)', 1.2); draw(B1, c1, 'rgba(247,247,243,.62)', 1.3); draw(B2, c2, 'rgba(255,255,255,.95)', 1.6);
-      for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.r += 9; w.p *= 0.955; ctx.strokeStyle = `rgba(247,247,243,${w.p * 0.05})`; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 6.283); ctx.stroke(); if (w.p < 0.25) waves.splice(i, 1); }
+      ctx.globalCompositeOperation = 'lighter';
+      const AL = [0.2, 0.4, 0.65, 0.95, 1], SZ = [0.9, 1, 1.15, 1.35, 1.7];
+      for (let l = 0; l < LV; l++) { const bb = B[l], c = C[l], s = SZ[l]; ctx.fillStyle = `rgba(250,249,244,${AL[l]})`; ctx.beginPath(); for (let i = 0; i < c; i += 2) ctx.rect(bb[i] - s / 2, bb[i + 1] - s / 2, s, s); ctx.fill(); }
+      const top = B[4], ct = C[4]; ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); for (let i = 0; i < ct; i += 2) { ctx.moveTo(top[i] + 4, top[i + 1]); ctx.arc(top[i], top[i + 1], 4, 0, 6.283); } ctx.fill(); // soft bloom on the brightest
+      ctx.globalCompositeOperation = 'source-over';
+      for (let i = rip.length - 1; i >= 0; i--) { const rp = rip[i]; rp.r += 7.5; rp.p *= 0.972; if (rp.p < 0.08) rip.splice(i, 1); }
       requestAnimationFrame(frame);
     };
     const local = (e) => { const r = dust.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
-    hero.addEventListener('pointermove', (e) => { const p = local(e); ptr.x = p.x; ptr.y = p.y; ptr.on = true; });
-    hero.addEventListener('pointerleave', () => { ptr.on = false; });
-    hero.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button')) return; const p = local(e); waves.push({ x: p.x, y: p.y, r: 0, p: 7 }); });
-    addEventListener('scroll', () => { gone = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.8))); archer.style.setProperty('--gone', gone.toFixed(3)); }, { passive: true });
+    hero.addEventListener('pointermove', (e) => { const p = local(e); ptr.tx = p.x; ptr.ty = p.y; if (!ptr.in) { ptr.x = p.x; ptr.y = p.y; } ptr.in = true; });
+    hero.addEventListener('pointerleave', () => { ptr.in = false; });
+    hero.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button')) return; const p = local(e); rip.push({ x: p.x, y: p.y, r: 0, p: 1.3 }); });
+    addEventListener('scroll', () => { gone = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.7))); archer.style.setProperty('--gone', gone.toFixed(3)); }, { passive: true });
     new IntersectionObserver(([e]) => { const was = vis; vis = e.isIntersecting; if (vis && !was && P) requestAnimationFrame(frame); }).observe(hero);
     addEventListener('resize', size);
     img.onload = () => { size(); build(); }; img.src = '/img/archer.webp?v=2';
