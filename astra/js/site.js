@@ -24,36 +24,51 @@
     t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200);
   };
 
-  /* ---------- background effects on every page: moving grid, drifting light, dust with depth, cursor glow ---------- */
+  /* ---------- background: a galaxy of stars (full on the home page, quieter elsewhere) ---------- */
   {
-    const home = location.pathname === '/' || location.pathname === '/index.html'; // full effects on the home page only
+    const home = location.pathname === '/' || location.pathname === '/index.html';
     const fx = document.createElement('div'); fx.className = home ? 'fx' : 'fx lite'; fx.setAttribute('aria-hidden', 'true');
-    fx.innerHTML = '<div class="fx-grid"></div><div class="fx-blob a"></div><div class="fx-blob b"></div><canvas></canvas><div class="fx-glow"></div><div class="fx-grain"></div><div class="fx-vig"></div>';
+    fx.innerHTML = '<div class="fx-band"></div><canvas></canvas><div class="fx-grain"></div><div class="fx-vig"></div>';
     document.body.prepend(fx);
-    const cv = fx.querySelector('canvas'), ctx = cv.getContext('2d'), glow = fx.querySelector('.fx-glow');
-    let W = 0, H = 0, gx = innerWidth / 2, gy = innerHeight / 2, tx = gx, ty = gy, last = 0, sy = scrollY;
-    const fit = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const cv = fx.querySelector('canvas'), ctx = cv.getContext('2d');
+    let W = 0, H = 0, last = 0, sy = scrollY, mx = 0, my = 0, tx = 0, ty = 0, S = [], shoot = null, next = 4;
+    const gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 2;
+    const fit = () => {
+      const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+      const n = Math.round(W * H / (home ? 2600 : 9000));
+      S = Array.from({ length: n }, (_, i) => {
+        // most stars gather along a diagonal band, like the Milky Way; the rest are scattered
+        let x = Math.random(), y = Math.random();
+        if (i % 5 < 3) { const u = Math.random(); x = u + gauss() * 0.05; y = 0.95 - u * 0.9 + gauss() * 0.16; }
+        const m = Math.pow(Math.random(), 5); // a few bright stars, many faint ones
+        return { x, y, z: 0.2 + Math.random() * 0.8, r: 0.35 + m * 1.9, a: 0.25 + m * 0.75, p: Math.random() * 6.28, f: 0.4 + Math.random() * 2.2, warm: Math.random() };
+      });
+    };
     fit(); addEventListener('resize', fit);
-    const N = home ? Math.round(Math.min(150, innerWidth / 11)) : 26;
-    const D = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), z: 0.15 + Math.random() * 0.85, s: Math.random() * 6.28, v: 0.004 + Math.random() * 0.012 }));
-    addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; glow.style.opacity = '1'; }, { passive: true });
-    document.addEventListener('pointerleave', () => { glow.style.opacity = '0'; });
+    addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
     addEventListener('scroll', () => { sy = scrollY; }, { passive: true });
     const draw = (now) => {
-      const dt = Math.min(50, now - (last || now)) / 1000; last = now;
-      gx += (tx - gx) * 0.09; gy += (ty - gy) * 0.09;
-      glow.style.transform = `translate(${gx}px,${gy}px)`;
+      const t = now / 1000, dt = Math.min(0.05, t - (last || t)); last = t;
+      mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
       ctx.clearRect(0, 0, W, H);
-      const mx = (gx / W - 0.5), my = (gy / H - 0.5);
-      for (const p of D) {
-        p.y -= p.v * dt * (0.4 + p.z); p.s += dt * (0.6 + p.z); if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
-        const x = ((p.x + Math.sin(p.s * 0.3) * 0.01 - mx * 0.05 * p.z) % 1 + 1) % 1 * W;
-        const y = (((p.y * H - sy * 0.25 * p.z - my * 40 * p.z) % (H * 1.1)) + H * 1.1) % (H * 1.1) - H * 0.05;
-        // brighter near the cursor
-        const dx = x - gx, dy = y - gy, near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 260);
-        const a = (0.1 + p.z * 0.28) * (0.6 + 0.4 * Math.sin(p.s * 2)) + (home ? near * 0.55 : 0), r = 0.5 + p.z * 1.3 + (home ? near * 1.2 : 0);
-        ctx.fillStyle = `rgba(244,244,242,${Math.min(1, a)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
-        if (home && near > 0.35) { ctx.strokeStyle = `rgba(244,244,242,${(near - 0.35) * 0.35})`; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(gx, gy); ctx.stroke(); }
+      const drift = t * 0.0018; // the whole sky turns very slowly
+      for (const s of S) {
+        const x = (((s.x + drift * s.z - mx * 0.03 * s.z) % 1) + 1) % 1 * W;
+        const y = (((s.y * H - sy * 0.12 * s.z - my * 26 * s.z) % H) + H) % H;
+        const tw = s.a * (0.62 + 0.38 * Math.sin(t * s.f + s.p));
+        ctx.fillStyle = s.warm > 0.85 ? `rgba(255,236,214,${tw})` : s.warm < 0.15 ? `rgba(214,228,255,${tw})` : `rgba(244,244,242,${tw})`;
+        if (s.r < 0.9) ctx.fillRect(x, y, s.r * 1.6, s.r * 1.6);
+        else { ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill(); if (s.r > 1.5) { ctx.fillStyle = `rgba(244,244,242,${tw * 0.12})`; ctx.beginPath(); ctx.arc(x, y, s.r * 3.4, 0, 6.283); ctx.fill(); } }
+      }
+      if (home) { // an occasional shooting star
+        next -= dt;
+        if (!shoot && next <= 0) { shoot = { x: Math.random() * W * 0.8, y: Math.random() * H * 0.4, k: 0 }; next = 5 + Math.random() * 7; }
+        if (shoot) {
+          shoot.k += dt * 1.5; const k = shoot.k, hx = shoot.x + k * 520, hy = shoot.y + k * 230, a = Math.sin(Math.min(1, k) * 3.14);
+          const g = ctx.createLinearGradient(hx - 170, hy - 75, hx, hy); g.addColorStop(0, 'rgba(244,244,242,0)'); g.addColorStop(1, `rgba(255,255,255,${a})`);
+          ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(hx - 170, hy - 75); ctx.lineTo(hx, hy); ctx.stroke();
+          if (k >= 1) shoot = null;
+        }
       }
       if (!still && !document.hidden) requestAnimationFrame(draw);
     };
