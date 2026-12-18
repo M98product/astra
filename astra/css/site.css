@@ -34,7 +34,7 @@ h1 em,h2 em{font-style:normal;color:var(--t3)}
 
 /* archer statue: part of the background; the cursor carries a light that reveals it */
 .archer{position:absolute;z-index:1;right:max(48px,calc(50% - 690px));top:0;width:min(54vw,760px);aspect-ratio:1000/1187;perspective:1200px;--cx:62%;--cy:30%;--r:0px}
-.archer-in{position:absolute;inset:0;transform:rotateY(var(--ay,0deg)) rotateX(var(--ax,0deg)) translate3d(var(--tx,0),var(--ty,0),0);transition:transform .6s var(--ease);transform-style:preserve-3d}
+.archer-in{position:absolute;inset:0} /* the statue itself never moves: only the points do */
 .archer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .archer img.base{opacity:.2;-webkit-mask-image:radial-gradient(ellipse 62% 60% at 55% 42%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 55% 42%,#000 45%,transparent 100%)}
 .archer img.lit{filter:contrast(1.25) brightness(1.15) drop-shadow(0 0 30px rgba(244,244,242,.25));-webkit-mask-image:radial-gradient(circle var(--r) at var(--cx) var(--cy),#000 0,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:radial-gradient(circle var(--r) at var(--cx) var(--cy),#000 0,rgba(0,0,0,.55) 45%,transparent 100%);transition:--r .5s}

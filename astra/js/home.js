@@ -66,7 +66,8 @@
         if (ptr.on) { const dx = x - px, dy = y - py, d2 = dx * dx + dy * dy; if (d2 < R2) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 3.4; vx += dx / d * f - dy / d * f * 0.6; vy += dy / d * f + dx / d * f * 0.6; } }
         for (let w = 0; w < waves.length; w++) { const wv = waves[w], dx = x - wv.x, dy = y - wv.y, d = Math.sqrt(dx * dx + dy * dy) || 1, band = Math.abs(d - wv.r); if (band < 26) { const f = (1 - band / 26) * wv.p; vx += dx / d * f; vy += dy / d * f; } }
         x += vx; y += vy; P[k + 2] = (x - ox) / iw; P[k + 3] = (y - oy) / ih; P[k + 4] = vx; P[k + 5] = vy;
-        const tw = a * (0.72 + 0.28 * Math.sin(t * (1.2 + sd * 2.4) + sd * 40));
+        const wv = P[k] + P[k + 1] * 0.6 - ((t * 0.3) % 2.4 - 0.4), band = Math.exp(-wv * wv / 0.006); // a wave of light running through the points
+        const tw = a * (0.72 + 0.28 * Math.sin(t * (1.2 + sd * 2.4) + sd * 40)) + band * 0.6;
         if (tw > 0.7) { B2[c2++] = x; B2[c2++] = y; } else if (tw > 0.42) { B1[c1++] = x; B1[c1++] = y; } else { B0[c0++] = x; B0[c0++] = y; }
       }
       const draw = (B, c, col, s) => { ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < c; i += 2) ctx.rect(B[i], B[i + 1], s, s); ctx.fill(); };
