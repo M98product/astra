@@ -1,4 +1,4 @@
-# Astra Sentinel — Le pare-feu IA de votre wallet
+# Astrawall — Le pare-feu IA de votre wallet
 
 Wallet non-custodial sur **Robinhood Chain** (L2 Ethereum, Arbitrum Orbit, gas en ETH). Chaque transaction est analysée **avant la signature** : décodage, simulation on-chain, détection des autorisations piégées et des adresses empoisonnées, score d'exposition quantique. **Astra Core**, l'assistant intégré, explique chaque verdict en français.
 

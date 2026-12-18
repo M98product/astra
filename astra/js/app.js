@@ -1,4 +1,4 @@
-// Astra Sentinel — the wallet app. Keys are generated, encrypted and used only in this browser.
+// Astrawall — the wallet app. Keys are generated, encrypted and used only in this browser.
 /* global ethers, qrcode, Vault, Demo, toast */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -68,7 +68,7 @@
   function vWelcome() {
     return `<section class="center">
       <div class="hero-mark">${CUBE}</div>
-      <h1>Welcome to Astra Sentinel</h1>
+      <h1>Welcome to Astrawall</h1>
       <p class="muted lead">A Robinhood Chain wallet guarded by an AI agent: every transaction is analysed before you sign it.</p>
       <div class="choice">
         <button class="choice-card" data-act="start-create">

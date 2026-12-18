@@ -1,4 +1,4 @@
-/* Astra Sentinel — shared base: fonts, tokens, buttons, header, footer, reveal */
+/* Astrawall — shared base: fonts, tokens, buttons, header, footer, reveal */
 @font-face{font-family:Geist;src:url(../fonts/geist-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Geist;src:url(../fonts/geist-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Geist;src:url(../fonts/geist-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}

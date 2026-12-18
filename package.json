@@ -1,8 +1,8 @@
 {
-  "name": "astra-sentinel",
+  "name": "astrawall",
   "private": true,
   "type": "module",
-  "description": "Astra Sentinel — le pare-feu IA de votre wallet sur Robinhood Chain",
+  "description": "Astrawall — le pare-feu IA de votre wallet sur Robinhood Chain",
   "engines": { "node": ">=18" },
   "scripts": {
     "dev": "node scripts/dev.mjs",
