@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Docs — Astrawall</title>
-<meta name="description" content="Quick start, detection rules, quantum score, networks, API and self-hosting for Astrawall.">
+<meta name="description" content="Quick start, detection rules, networks, API and self-hosting for Astrawall.">
 <meta name="theme-color" content="#0b0b0b">
 <meta property="og:title" content="Docs — Astrawall">
-<meta property="og:description" content="Quick start, detection rules, quantum score, networks, API and self-hosting for Astrawall.">
+<meta property="og:description" content="Quick start, detection rules, networks, API and self-hosting for Astrawall.">
 <meta property="og:image" content="/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
@@ -38,65 +38,64 @@
   </div>
 </section>
 <div class="wrap docs">
-  <nav class="toc" id="toc" aria-label="On this page"><a href="#start">Quick start</a><a href="#wallet">Your wallet</a><a href="#firewall">The firewall</a><a href="#rules">Detection rules</a><a href="#quantum">Quantum score</a><a href="#core">Astra Core</a><a href="#demo">Demo mode</a><a href="#networks">Networks</a><a href="#api">API</a><a href="#host">Self-hosting</a><a href="#faq">Good to know</a></nav>
+  <nav class="toc" id="toc" aria-label="On this page"><a href="#start">Quick start</a><a href="#wallet">Your wallet</a><a href="#firewall">The firewall</a><a href="#rules">Detection rules</a><a href="#split">Hot / Vault</a><a href="#core">Astra Core</a><a href="#demo">Demo mode</a><a href="#networks">Networks</a><a href="#api">API</a><a href="#host">Self-hosting</a><a href="#faq">Good to know</a></nav>
   <article class="doc">
     <section id="start"><h2>Quick start</h2>
-      <ol><li>Open the <a href="/app">app</a> and choose <strong>Create my wallet</strong>.</li><li>Pick <strong>Testnet</strong> (recommended to begin) and set a password of at least 10 characters.</li><li>Write down the 12 words on paper, then confirm three of them.</li><li>Fund your <strong>Main</strong> address with test ETH from the Robinhood Chain faucet.</li><li>Go to <strong>Send</strong>, fill in a transaction and press <strong>Analyse with Astra</strong>. Sign only once you have read the verdict.</li></ol>
+      <ol><li>Open the <a href="/app">app</a> and choose <strong>Create my wallet</strong>.</li><li>Pick <strong>Mainnet</strong>, or <strong>Devnet</strong> to try it with free test SOL, and set a password of at least 10 characters.</li><li>Write down the 12 words on paper, then confirm three of them.</li><li>Send SOL to your <strong>Main</strong> address (on Devnet, use the <a href="https://faucet.solana.com" target="_blank" rel="noopener">Solana faucet</a>).</li><li>Go to <strong>Send</strong>, fill in a transfer and press <strong>Analyse with Astrawall</strong>. Sign only once you have read the verdict.</li></ol>
       <p class="note">Not ready to create a wallet? The <a href="/app?demo=1">demo</a> shows the whole product with a fictional wallet and simulated attacks.</p></section>
     <section id="wallet"><h2>Your wallet</h2>
-      <p>Astra creates a new wallet; it does not import existing ones. A phrase used elsewhere may already have leaked, and its address has usually already signed.</p>
-      <h3>Two addresses</h3>
-      <ul><li><strong>Main</strong> (<code>m/44'/60'/0'/0/0</code>): for day-to-day activity.</li><li><strong>Vault</strong> (<code>m/44'/60'/0'/0/1</code>): for holding. As long as it never signs, its public key stays hidden.</li></ul>
+      <p>Astrawall creates a new Solana wallet; it does not import existing ones. A phrase used elsewhere may already have leaked.</p>
+      <h3>Two accounts</h3>
+      <ul><li><strong>Main</strong> (<code>m/44'/501'/0'/0'</code>): for day-to-day activity.</li><li><strong>Vault</strong> (<code>m/44'/501'/1'/0'</code>): for holding. Sign with it as rarely as possible.</li></ul>
+      <p>These are the same derivation paths as Phantom and Solflare, so your 12 words also open the wallet there.</p>
       <h3>Storage</h3>
-      <p>The phrase is encrypted with AES-256-GCM using a key derived from your password (PBKDF2-SHA256, 600,000 iterations) and saved in your browser's local storage. Clearing site data removes it: your 12 words are the only backup. Astra will never ask for them.</p></section>
+      <p>The phrase is encrypted with AES-256-GCM using a key derived from your password (PBKDF2-SHA256, 600,000 iterations) and saved in your browser's local storage. Clearing site data removes it: your 12 words are the only backup. Astrawall will never ask for them.</p></section>
     <section id="firewall"><h2>The firewall</h2>
-      <p>When you press <strong>Analyse</strong>, nothing is signed. Astra gathers facts and applies its rules:</p>
-      <ul><li>decodes the function being called and its arguments;</li><li>reads the destination's code and your balance;</li><li>simulates the transaction with <code>eth_estimateGas</code>;</li><li>looks the address up on the explorer when available;</li><li>compares the destination with addresses you have already used.</li></ul>
+      <p>When you press <strong>Analyse</strong>, nothing is signed. Astrawall builds the transaction and checks it:</p>
+      <ul><li>decodes every instruction (System program, SPL Token and Token-2022, compute budget, memo);</li><li>simulates the transaction with <code>simulateTransaction</code> and reads your balance after it;</li><li>flags programs it cannot read;</li><li>compares the destination with addresses you have already paid.</li></ul>
+      <p>You can also paste a transaction a site wants you to sign, in base64, into <strong>Analyse</strong>.</p>
       <h3>Verdicts</h3>
-      <div class="tw"><table><tr><th>Verdict</th><th>Meaning</th><th>To sign</th></tr><tr><td>Safe</td><td>No risk signal found.</td><td>One click.</td></tr><tr><td>Caution</td><td>At least one amber finding.</td><td>Confirm you have reviewed it.</td></tr><tr><td>Blocked</td><td>At least one red finding.</td><td>Type <code>SIGN ANYWAY</code>. Astra recommends cancelling.</td></tr></table></div></section>
+      <div class="tw"><table><tr><th>Verdict</th><th>Meaning</th><th>To sign</th></tr><tr><td>Safe</td><td>No risk signal found.</td><td>One click.</td></tr><tr><td>Caution</td><td>At least one amber finding.</td><td>Confirm you have reviewed it.</td></tr><tr><td>Blocked</td><td>At least one red finding.</td><td>Type <code>SIGN ANYWAY</code>. Astrawall recommends cancelling.</td></tr></table></div></section>
     <section id="rules"><h2>Detection rules</h2>
       <div class="tw"><table><tr><th>Rule</th><th>Level</th><th>Trigger</th></tr>
-      <tr><td>Approval to a wallet</td><td>Block</td><td>Spender has no contract code.</td></tr>
-      <tr><td>Poisoned address</td><td>Block</td><td>Same first and last 4 hex characters as a known contact, different address.</td></tr>
-      <tr><td>setApprovalForAll</td><td>Block</td><td>Operator approved for a whole collection.</td></tr>
-      <tr><td>Simulation fails</td><td>Block</td><td>The network rejects the call.</td></tr>
-      <tr><td>Insufficient balance</td><td>Block</td><td>Value above the account balance.</td></tr>
-      <tr><td>Flagged address</td><td>Block</td><td>Marked as scam by the explorer.</td></tr>
-      <tr><td>Unlimited approval</td><td>Caution / Block</td><td>Amount of 2<sup>128</sup> or more; blocks if spender is a wallet or unverified.</td></tr>
-      <tr><td>Permit signature</td><td>Caution</td><td><code>permit</code> or Permit2 approval.</td></tr>
-      <tr><td>Unverified contract</td><td>Caution</td><td>No published source on the explorer.</td></tr>
-      <tr><td>Unknown function</td><td>Caution</td><td>Selector Astra cannot decode.</td></tr>
-      <tr><td>Large amount</td><td>Caution</td><td>50% or more of the ETH balance.</td></tr></table></div></section>
-    <section id="quantum"><h2>Quantum score</h2>
-      <p>The score estimates how exposed an address is to a future quantum attack on ECDSA. It starts at <strong>90</strong>, never 100, because ECDSA is not post-quantum.</p>
-      <ul><li><strong>−45</strong> if the address has signed at least once (its public key is on-chain).</li><li><strong>−10</strong> more if funds sit on that exposed address.</li></ul>
-      <p>The practical advice is simple: receive and hold on the Vault, spend from Main.</p></section>
+      <tr><td>Token account takeover</td><td>Block</td><td>SPL <code>setAuthority</code> of type AccountOwner.</td></tr>
+      <tr><td>Account reassignment</td><td>Block</td><td>System <code>assign</code> on your wallet account.</td></tr>
+      <tr><td>Unlimited delegate</td><td>Block</td><td>SPL <code>approve</code> for 2<sup>63</sup> or more base units.</td></tr>
+      <tr><td>Poisoned address</td><td>Block</td><td>Same first and last 4 characters as a known contact, different address.</td></tr>
+      <tr><td>Hidden SOL outflow</td><td>Block</td><td>Simulated balance drops more than the declared transfers plus 0.02 SOL.</td></tr>
+      <tr><td>Simulation fails</td><td>Block</td><td>Solana rejects the transaction.</td></tr>
+      <tr><td>Insufficient balance</td><td>Block</td><td>SOL sent above the account balance.</td></tr>
+      <tr><td>Durable nonce</td><td>Caution</td><td>First instruction is <code>advanceNonce</code>: the signed transaction never expires.</td></tr>
+      <tr><td>Spending delegate</td><td>Caution</td><td>Limited SPL <code>approve</code>.</td></tr>
+      <tr><td>Unrecognised program</td><td>Caution</td><td>A program Astrawall cannot decode.</td></tr>
+      <tr><td>Rent sent elsewhere</td><td>Caution</td><td><code>closeAccount</code> with a destination that is not you.</td></tr>
+      <tr><td>Large amount</td><td>Caution</td><td>50% or more of your SOL balance.</td></tr></table></div></section>
+    <section id="split"><h2>Hot / Vault</h2>
+      <p>On Solana, an address is its public key, so every account's public key is visible from day one. Solana signs with Ed25519, which is not post-quantum: <strong>no Solana wallet is quantum-proof today</strong>, Astrawall included.</p>
+      <p>What Astrawall does instead is limit what is at stake. The overview shows how much of your SOL sits on the Vault. Spend from Main, hold on the Vault: the fewer transactions an account signs, the fewer chances it has to sign the wrong one.</p></section>
     <section id="core"><h2>Astra Core</h2>
       <p>Astra Core is the assistant inside the app. It receives the verdict and findings as context and explains them. It can also answer general questions about wallet safety.</p>
       <ul><li>It does not decide verdicts and cannot move funds.</li><li>It will never ask for your phrase, key or password.</li><li>It gives no investment advice.</li></ul>
       <p>If Astra Core is unavailable, the firewall still works and shows an automatic summary instead.</p></section>
     <section id="demo"><h2>Demo mode</h2>
-      <p><a href="/app?demo=1">/app?demo=1</a> opens a fictional wallet with a live feed of simulated threats and four ready-made attack scenarios. Everything is labelled as simulated; no transaction is sent and no real data is shown.</p></section>
+      <p><a href="/app?demo=1">/app?demo=1</a> opens a fictional Solana wallet with a live feed of simulated threats and four ready-made attack scenarios. Everything is labelled as simulated; no transaction is sent and no real data is shown.</p></section>
     <section id="networks"><h2>Networks</h2>
-      <div class="tw"><table><tr><th>Network</th><th>Chain ID</th><th>Public RPC</th><th>Explorer</th></tr>
-      <tr><td>Robinhood Chain Testnet</td><td>46630</td><td><code>rpc.testnet.chain.robinhood.com</code></td><td><code>explorer.testnet.chain.robinhood.com</code></td></tr>
-      <tr><td>Robinhood Chain</td><td>4663</td><td><code>rpc.mainnet.chain.robinhood.com</code></td><td><code>robinhoodchain.blockscout.com</code></td></tr></table></div>
-      <p>Gas is paid in ETH on both. Your addresses are identical on the two networks; balances are separate. Switch in <strong>Settings</strong>.</p></section>
+      <div class="tw"><table><tr><th>Network</th><th>Public RPC</th><th>Explorer</th></tr>
+      <tr><td>Solana Mainnet</td><td><code>api.mainnet-beta.solana.com</code></td><td><code>solscan.io</code></td></tr>
+      <tr><td>Solana Devnet</td><td><code>api.devnet.solana.com</code></td><td><code>solscan.io/?cluster=devnet</code></td></tr></table></div>
+      <p>Fees are paid in SOL. Your addresses are identical on both networks; balances are separate. Switch in <strong>Settings</strong>.</p></section>
     <section id="api"><h2>API</h2>
       <div class="tw"><table><tr><th>Route</th><th>Method</th><th>Purpose</th></tr>
       <tr><td><code>/api/status</code></td><td>GET</td><td>Is Astra Core configured, list of networks.</td></tr>
-      <tr><td><code>/api/account</code></td><td>GET</td><td>Balance, nonce, recent transactions. <code>?net&amp;address</code></td></tr>
-      <tr><td><code>/api/quantum</code></td><td>GET</td><td>Quantum readiness score. <code>?net&amp;address</code></td></tr>
-      <tr><td><code>/api/analyze</code></td><td>POST</td><td>Verdict for an unsigned transaction or a hash.</td></tr>
+      <tr><td><code>/api/account</code></td><td>GET</td><td>SOL balance and recent signatures. <code>?net&amp;address</code></td></tr>
+      <tr><td><code>/api/analyze</code></td><td>POST</td><td>Verdict for a base64 transaction, or for a signature already on-chain.</td></tr>
       <tr><td><code>/api/evaluate</code></td><td>POST</td><td>Rule engine on supplied facts (used by the demo).</td></tr>
       <tr><td><code>/api/chat</code></td><td>POST</td><td>Astra Core reply.</td></tr>
-      <tr><td><code>/api/rpc</code></td><td>POST</td><td>Filtered JSON-RPC proxy.</td></tr></table></div>
+      <tr><td><code>/api/rpc</code></td><td>POST</td><td>Filtered Solana JSON-RPC proxy.</td></tr></table></div>
       <pre>curl -X POST /api/analyze -H 'content-type: application/json' -d '{
-  "net": "testnet",
-  "from": "0xYourAddress",
-  "to": "0xContract",
-  "value": "0",
-  "data": "0x095ea7b3...",
+  "net": "mainnet",
+  "tx": "AQAAAAAAAAAAAAAA...",
+  "user": "YourSolanaAddress",
   "known": []
 }'</pre></section>
     <section id="host"><h2>Self-hosting</h2>
@@ -104,15 +103,15 @@
       <div class="tw"><table><tr><th>Variable</th><th>Required</th><th>Role</th></tr>
       <tr><td><code>GROQ_API_KEY</code></td><td>For chat</td><td>Runs Astra Core. Stays on the server.</td></tr>
       <tr><td><code>GROQ_MODEL</code></td><td>No</td><td>Model name override.</td></tr>
-      <tr><td><code>ROBINHOOD_RPC_MAINNET</code> / <code>_TESTNET</code></td><td>Recommended</td><td>Dedicated RPC endpoints. Public ones are rate-limited.</td></tr></table></div>
+      <tr><td><code>SOLANA_RPC_MAINNET</code> / <code>_DEVNET</code></td><td>Recommended</td><td>Dedicated RPC endpoints (Helius, QuickNode, Triton…). Public ones are heavily rate-limited.</td></tr></table></div>
       <pre>cp .env.example .env
 npm run dev     # http://localhost:3000
 npm test</pre></section>
     <section id="faq"><h2>Good to know</h2>
-      <h3>Can Astra cancel a transaction I already sent?</h3><p>No, and nobody can. A broadcast transaction is final.</p>
-      <h3>Can Astra access my funds?</h3><p>No. The server only reads the chain and relays transactions you have already signed on your device.</p>
-      <h3>I lost my password.</h3><p>The password cannot be reset: it is what encrypts the wallet on your device. Your 12 words remain valid in any standard EVM wallet, so you can still move your funds from there.</p>
-      <h3>Is my wallet quantum-proof?</h3><p>No ECDSA wallet is. Astra reduces exposure and tells you where you stand.</p></section>
+      <h3>Can Astrawall cancel a transaction I already sent?</h3><p>No, and nobody can. A confirmed transaction is final.</p>
+      <h3>Can Astrawall access my funds?</h3><p>No. The server only reads the chain, simulates, and relays transactions you have already signed on your device.</p>
+      <h3>I lost my password.</h3><p>The password cannot be reset: it is what encrypts the wallet on your device. Your 12 words work in Phantom or Solflare, so you can still move your funds from there.</p>
+      <h3>Is my wallet quantum-proof?</h3><p>No Solana wallet is today. See <a href="#split">Hot / Vault</a> for what Astrawall does instead.</p></section>
   </article>
 </div>
 </main>
@@ -120,7 +119,7 @@ npm test</pre></section>
   <div class="wrap">
     <div>
       <a class="logo" href="/" aria-label="Astrawall, home"><svg viewBox="72 72 368 368" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><path d="M91.0 157.3 133.0 146.1 133.0 330.1 91.0 173.3Z"/><path d="M163.0 138.1 205.0 126.8 205.0 412.5 163.0 423.8Z"/><path d="M235.0 118.8 277.0 107.5 277.0 393.2 235.0 404.5Z"/><path d="M307.0 99.5 349.0 88.2 349.0 373.9 307.0 385.2Z"/><path d="M379.0 181.9 421.0 338.7 421.0 354.7 379.0 365.9Z"/></g></svg><b>astra</b><span>wall</span></a>
-      <p style="margin-top:14px">Beta. Astrawall is a non-custodial wallet: only you hold your recovery phrase. Try it on Robinhood Chain Testnet first. Nothing on this site is investment advice. Not affiliated with Robinhood Markets, Inc.</p>
+      <p style="margin-top:14px">Beta. Astrawall is a non-custodial wallet: only you hold your recovery phrase. Try it on Solana Devnet first. Nothing on this site is investment advice.</p>
     </div>
     <nav aria-label="Footer">
       <a href="/how">How it works</a><a href="/security">Security</a><a href="/docs">Docs</a><a href="/app">App</a><a href="/app?demo=1">Demo</a>

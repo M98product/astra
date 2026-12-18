@@ -44,7 +44,7 @@
       <article class="feat" data-tilt data-reveal style="--d:0"><span class="num">01</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/><path d="M12 14v2"/></svg><h3>Non-custodial</h3><p>The recovery phrase is generated and encrypted in your browser. The server never sees it and cannot sign for you.</p></article>
       <article class="feat" data-tilt data-reveal style="--d:1"><span class="num">02</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.4 3.4 8 8 9 4.6-1 8-4.6 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><h3>Strong encryption</h3><p>AES-256-GCM, with a key derived from your password by PBKDF2 (600,000 iterations, SHA-256) through the Web Crypto API.</p></article>
       <article class="feat" data-tilt data-reveal style="--d:2"><span class="num">03</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><h3>A verdict that cannot be made up</h3><p>Verdicts come from deterministic rules and on-chain data. Astra Core explains them; it does not decide them.</p></article>
-      <article class="feat" data-tilt data-reveal style="--d:0"><span class="num">04</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/><path d="m20.2 18.2 1.8 1.8"/></svg><h3>Minimal surface</h3><p>No third-party scripts, a strict CSP, and a filtered RPC: only read methods and broadcasting an already-signed transaction pass.</p></article>
+      <article class="feat" data-tilt data-reveal style="--d:0"><span class="num">04</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/><path d="m20.2 18.2 1.8 1.8"/></svg><h3>Minimal surface</h3><p>No third-party scripts, a strict CSP, and a filtered RPC: only read methods, simulation and sending an already-signed transaction pass.</p></article>
       <article class="feat" data-tilt data-reveal style="--d:1"><span class="num">05</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg><h3>An agent with limits</h3><p>Astra Core is instructed never to ask for a phrase, key or password, and to treat one pasted by mistake as compromised.</p></article>
       <article class="feat" data-tilt data-reveal style="--d:2"><span class="num">06</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></svg><h3>No import by design</h3><p>A phrase used elsewhere may already have leaked. A fresh wallet starts clean and is watched from its first transaction.</p></article>
     </div>
@@ -53,21 +53,21 @@
 <section class="sec" id="quantum">
   <div class="wrap q-grid">
     <div class="q-copy">
-      <p class="kicker" data-reveal>Quantum readiness</p>
-      <h2 data-reveal>Quantum risk, measured honestly<em>.</em></h2>
-      <p data-reveal style="--d:1">Every EVM wallet signs with ECDSA. A powerful enough quantum computer could one day recover a private key <strong>from its public key</strong>.</p>
-      <p data-reveal style="--d:2">Your public key stays hidden until your address signs for the first time. Astra measures that exposure, shows it as a score, and gives you a blank <strong>Vault address</strong> to keep most of your funds on.</p>
-      <p data-reveal style="--d:3">No magic promise: no ECDSA wallet is "quantum-proof". Astra helps you reduce exposure today.</p>
+      <p class="kicker" data-reveal>Quantum, honestly</p>
+      <h2 data-reveal>No Solana wallet is quantum-proof. Yet<em>.</em></h2>
+      <p data-reveal style="--d:1">Solana signs with Ed25519. A powerful enough quantum computer could one day recover a private key <strong>from its public key</strong>, and on Solana your address <strong>is</strong> your public key.</p>
+      <p data-reveal style="--d:2">So we will not sell you a quantum shield. What Astrawall does is keep what is at stake small: two accounts from one phrase, a <strong>Main</strong> account you spend from and a <strong>Vault</strong> you rarely touch.</p>
+      <p data-reveal style="--d:3">The fewer transactions an account signs, the fewer chances it has to sign the wrong one, quantum or not.</p>
     </div>
     <div class="q-card" data-tilt data-reveal style="--d:2">
       <div class="q-top">
         <div class="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1f1f1f" stroke-width="10"/><circle id="gArc" cx="60" cy="60" r="52" fill="none" stroke="#f4f4f2" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b id="gVal">0</b></div>
-        <div><h3>Readiness score</h3><p>Example: a Vault address that has never signed.</p></div>
+        <div><h3>Hot / Vault split</h3><p>Example: share of your SOL held on the Vault.</p></div>
       </div>
       <ul class="q-list">
-        <li><span class="s ok"></span><span><b>Public key hidden.</b> Only its hash is visible on-chain.</span></li>
-        <li><span class="s mid"></span><span><b>ECDSA signature.</b> Like every EVM wallet today.</span></li>
-        <li><span class="s no"></span><span><b>Main address exposed.</b> It has already signed: keep the minimum there.</span></li>
+        <li><span class="s ok"></span><span><b>Vault.</b> Holds most of your SOL and signs almost nothing.</span></li>
+        <li><span class="s mid"></span><span><b>Main.</b> Your daily account: keep only what you need there.</span></li>
+        <li><span class="s no"></span><span><b>Ed25519.</b> Like every Solana wallet today, not post-quantum.</span></li>
       </ul>
     </div>
   </div>
@@ -76,9 +76,9 @@
   <div class="wrap">
     <div class="sec-intro"><p class="kicker" data-reveal>Limits</p><h2 data-reveal>What Astra cannot do<em>.</em></h2></div>
     <ul class="limits">
-      <li data-reveal><span>01</span><span><b>It cannot undo a sent transaction.</b> Nobody can. That is why Astra acts before the signature.</span></li>
-      <li data-reveal><span>02</span><span><b>It only guards what is signed in Astra.</b> A transaction signed in another wallet never passes the checkpoint.</span></li>
-      <li data-reveal><span>03</span><span><b>It is in beta and unaudited.</b> Use the testnet first and only commit amounts you can afford to lose.</span></li>
+      <li data-reveal><span>01</span><span><b>It cannot undo a sent transaction.</b> Nobody can. That is why Astrawall acts before the signature.</span></li>
+      <li data-reveal><span>02</span><span><b>It only guards what is signed in Astrawall.</b> A transaction signed in another wallet never passes the checkpoint.</span></li>
+      <li data-reveal><span>03</span><span><b>It is in beta and unaudited.</b> Use Devnet first and only commit amounts you can afford to lose.</span></li>
       <li data-reveal><span>04</span><span><b>A green verdict is not a guarantee.</b> Rules catch known patterns. New tricks appear; stay careful.</span></li>
     </ul>
   </div>
@@ -96,7 +96,7 @@
   <div class="wrap">
     <div>
       <a class="logo" href="/" aria-label="Astrawall, home"><svg viewBox="72 72 368 368" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><path d="M91.0 157.3 133.0 146.1 133.0 330.1 91.0 173.3Z"/><path d="M163.0 138.1 205.0 126.8 205.0 412.5 163.0 423.8Z"/><path d="M235.0 118.8 277.0 107.5 277.0 393.2 235.0 404.5Z"/><path d="M307.0 99.5 349.0 88.2 349.0 373.9 307.0 385.2Z"/><path d="M379.0 181.9 421.0 338.7 421.0 354.7 379.0 365.9Z"/></g></svg><b>astra</b><span>wall</span></a>
-      <p style="margin-top:14px">Beta. Astrawall is a non-custodial wallet: only you hold your recovery phrase. Try it on Robinhood Chain Testnet first. Nothing on this site is investment advice. Not affiliated with Robinhood Markets, Inc.</p>
+      <p style="margin-top:14px">Beta. Astrawall is a non-custodial wallet: only you hold your recovery phrase. Try it on Solana Devnet first. Nothing on this site is investment advice.</p>
     </div>
     <nav aria-label="Footer">
       <a href="/how">How it works</a><a href="/security">Security</a><a href="/docs">Docs</a><a href="/app">App</a><a href="/app?demo=1">Demo</a>

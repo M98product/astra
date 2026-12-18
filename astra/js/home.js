@@ -147,15 +147,15 @@
   if (box) {
     const $ = (id) => document.getElementById(id);
     const SC = [
-      { tab: 'Drainer approval', src: 'unknown-mint.xyz', pkt: 'approve(∞)', ok: false,
-        checks: [['Decode the call', 1], ['Simulate on Robinhood Chain', 1], ['Spender is a contract', 0], ['Allowance is limited', 0]],
-        say: 'This asks you to let a plain wallet spend all of your tokens, forever. That is how drainers work. I blocked it. Nothing was signed.' },
-      { tab: 'Poisoned address', src: 'your clipboard', pkt: 'send 0.4 ETH', ok: false,
-        checks: [['Decode the call', 1], ['Simulate on Robinhood Chain', 1], ['Destination matches a contact', 0], ['No lookalike address', 0]],
+      { tab: 'Token account takeover', src: 'unknown-mint.xyz', pkt: 'setAuthority()', ok: false,
+        checks: [['Decode the instructions', 1], ['Simulate on Solana', 1], ['Token accounts stay yours', 0], ['No hidden SOL outflow', 1]],
+        say: 'This would hand ownership of your token account to a stranger. Everything in it would be theirs. I blocked it. Nothing was signed.' },
+      { tab: 'Poisoned address', src: 'your clipboard', pkt: 'send 4 SOL', ok: false,
+        checks: [['Decode the instructions', 1], ['Simulate on Solana', 1], ['Destination matches a contact', 0], ['No lookalike address', 0]],
         say: 'This address starts and ends like your contact\'s, but it is not the same one. Someone planted it in your history. Blocked.' },
-      { tab: 'Normal payment', src: 'you', pkt: 'send 0.05 ETH', ok: true,
-        checks: [['Decode the call', 1], ['Simulate on Robinhood Chain', 1], ['Destination is a known contact', 1], ['Balance is sufficient', 1]],
-        say: 'A simple transfer to an address you have used before. The network accepts it. Safe to sign.' },
+      { tab: 'Normal payment', src: 'you', pkt: 'send 0.5 SOL', ok: true,
+        checks: [['Decode the instructions', 1], ['Simulate on Solana', 1], ['Destination is a known contact', 1], ['Balance is sufficient', 1]],
+        say: 'A simple transfer to an address you have used before. Solana accepts it. Safe to sign.' },
     ];
     const tabs = $('gTabs'); let cur = 0, timers = [], auto = true;
     SC.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.tab; b.addEventListener('click', () => { auto = false; play(i); }); tabs.appendChild(b); });

@@ -1,7 +1,8 @@
 // Local vault: the recovery phrase is encrypted in the browser (PBKDF2-SHA256 600k → AES-256-GCM)
 // and stored in localStorage. Nothing here ever leaves the device.
 (() => {
-  const KEY = 'astra.sentinel.v1';
+  const KEY = 'astrawall.solana.v1';
+  const LEGACY = 'astra.sentinel.v1'; // earlier EVM version: same phrase, re-derived for Solana on unlock
   const ITER = 600000;
   const enc = new TextEncoder(), dec = new TextDecoder();
   const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
@@ -22,7 +23,19 @@
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await keyFrom(pwd, unb64(box.salt)), unb64(box.ct));
       return dec.decode(pt);
     },
-    load() { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch { return null; } },
-    save(v) { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); return true; } catch { return false; } },
+    load() {
+      try {
+        const r = localStorage.getItem(KEY); if (r) return JSON.parse(r);
+        const old = localStorage.getItem(LEGACY); if (old) { const v = JSON.parse(old); v.legacy = true; return v; }
+      } catch {}
+      return null;
+    },
+    save(v) {
+      try {
+        if (v) { const c = { ...v }; delete c.legacy; localStorage.setItem(KEY, JSON.stringify(c)); }
+        else { localStorage.removeItem(KEY); localStorage.removeItem(LEGACY); }
+        return true;
+      } catch { return false; }
+    },
   };
 })();
