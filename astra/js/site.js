@@ -26,14 +26,15 @@
 
   /* ---------- background effects on every page: moving grid, drifting light, dust with depth, cursor glow ---------- */
   {
-    const fx = document.createElement('div'); fx.className = 'fx'; fx.setAttribute('aria-hidden', 'true');
+    const home = location.pathname === '/' || location.pathname === '/index.html'; // full effects on the home page only
+    const fx = document.createElement('div'); fx.className = home ? 'fx' : 'fx lite'; fx.setAttribute('aria-hidden', 'true');
     fx.innerHTML = '<div class="fx-grid"></div><div class="fx-blob a"></div><div class="fx-blob b"></div><canvas></canvas><div class="fx-glow"></div><div class="fx-grain"></div><div class="fx-vig"></div>';
     document.body.prepend(fx);
     const cv = fx.querySelector('canvas'), ctx = cv.getContext('2d'), glow = fx.querySelector('.fx-glow');
     let W = 0, H = 0, gx = innerWidth / 2, gy = innerHeight / 2, tx = gx, ty = gy, last = 0, sy = scrollY;
     const fit = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
     fit(); addEventListener('resize', fit);
-    const N = Math.round(Math.min(150, innerWidth / 11));
+    const N = home ? Math.round(Math.min(150, innerWidth / 11)) : 26;
     const D = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), z: 0.15 + Math.random() * 0.85, s: Math.random() * 6.28, v: 0.004 + Math.random() * 0.012 }));
     addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; glow.style.opacity = '1'; }, { passive: true });
     document.addEventListener('pointerleave', () => { glow.style.opacity = '0'; });
@@ -50,9 +51,9 @@
         const y = (((p.y * H - sy * 0.25 * p.z - my * 40 * p.z) % (H * 1.1)) + H * 1.1) % (H * 1.1) - H * 0.05;
         // brighter near the cursor
         const dx = x - gx, dy = y - gy, near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 260);
-        const a = (0.1 + p.z * 0.28) * (0.6 + 0.4 * Math.sin(p.s * 2)) + near * 0.55, r = 0.5 + p.z * 1.3 + near * 1.2;
+        const a = (0.1 + p.z * 0.28) * (0.6 + 0.4 * Math.sin(p.s * 2)) + (home ? near * 0.55 : 0), r = 0.5 + p.z * 1.3 + (home ? near * 1.2 : 0);
         ctx.fillStyle = `rgba(244,244,242,${Math.min(1, a)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
-        if (near > 0.35) { ctx.strokeStyle = `rgba(244,244,242,${(near - 0.35) * 0.35})`; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(gx, gy); ctx.stroke(); }
+        if (home && near > 0.35) { ctx.strokeStyle = `rgba(244,244,242,${(near - 0.35) * 0.35})`; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(gx, gy); ctx.stroke(); }
       }
       if (!still && !document.hidden) requestAnimationFrame(draw);
     };
