@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra Sentinel — Application</title>
+<meta name="description" content="Votre wallet Robinhood Chain protégé par Astra : chaque transaction est analysée avant signature.">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:title" content="Astra Sentinel — Application">
+<meta property="og:description" content="Votre wallet Robinhood Chain protégé par Astra : chaque transaction est analysée avant signature.">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-512.png">
+<link rel="preload" href="/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/base.css?v=1">
+<link rel="stylesheet" href="/css/app.css?v=1">
+</head>
+<body class="app">
+<a class="skip" href="#app">Aller au contenu</a>
+<header class="bar" id="bar">
+  <a class="logo" href="/" aria-label="Astra Sentinel, accueil"><svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg><b>astra</b><span>sentinel</span></a>
+  <div class="bar-r">
+    <span class="pill warn" id="demoPill" hidden>Démo · données simulées</span>
+    <span class="pill" id="netPill" hidden><span class="dot"></span><span id="netName"></span></span>
+    <button class="btn ghost sm" id="lockBtn" hidden>Verrouiller</button>
+  </div>
+</header>
+<main id="app" class="app-main" aria-live="polite"><div class="boot">Chargement…</div></main>
+<noscript><p class="wrap" style="padding:40px 0">Astra Sentinel a besoin de JavaScript : votre wallet est créé et chiffré dans votre navigateur.</p></noscript>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/vendor/ethers.umd.min.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/js/site.js?v=1"></script>
+<script src="/js/vault.js?v=1"></script>
+<script src="/js/demo.js?v=1"></script>
+<script src="/js/app.js?v=1"></script>
+</body>
+</html>
