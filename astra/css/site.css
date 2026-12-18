@@ -25,32 +25,37 @@ h1 em,h2 em{font-style:normal;color:var(--t3)}
 .hero h1{font-size:clamp(50px,8.4vw,118px);max-width:9.5ch;margin-top:28px}
 .hero h1 .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .hero h1 .ln span{display:block;transform:translateY(110%);animation:rise 1s var(--ease) forwards;animation-delay:calc(.15s + var(--i)*.09s)}
+@property --r{syntax:'<length>';inherits:true;initial-value:0px}
 @keyframes rise{to{transform:none}}
 .lead{margin-top:28px;max-width:500px;font-size:clamp(16px,1.5vw,19px);color:var(--t2);line-height:1.55}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
 .hero-note{margin-top:22px;font-size:13px;color:var(--t3);display:flex;align-items:center;gap:8px}
 .hero-note svg{width:14px;height:14px;flex:none}
 
-/* archer statue: layered, parallax, reacts on hover */
-.archer{position:absolute;z-index:2;right:max(-40px,calc(50% - 720px));bottom:-4%;width:min(54vw,760px);aspect-ratio:760/902;perspective:1200px}
+/* archer statue: part of the background; the cursor carries a light that reveals it */
+.archer{position:absolute;z-index:1;right:max(48px,calc(50% - 690px));top:0;width:min(54vw,760px);aspect-ratio:1000/1187;perspective:1200px;--cx:62%;--cy:30%;--r:0px}
 .archer-in{position:absolute;inset:0;transform:rotateY(var(--ay,0deg)) rotateX(var(--ax,0deg)) translate3d(var(--tx,0),var(--ty,0),0);transition:transform .6s var(--ease);transform-style:preserve-3d}
-.archer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;opacity:.5;filter:drop-shadow(0 0 40px rgba(244,244,242,.08));transition:opacity .6s,filter .6s;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 98%);mask-image:linear-gradient(to bottom,#000 72%,transparent 98%)}
-.archer img.ghost{opacity:0;transform:translateZ(-60px) scale(1.04);filter:blur(10px)}
-.archer:hover img{opacity:.92;filter:drop-shadow(0 0 60px rgba(244,244,242,.22))}
-.archer:hover img.ghost{opacity:.28}
-.archer .ring{position:absolute;left:58%;top:36%;width:72%;aspect-ratio:1;border:1px solid rgba(244,244,242,.1);border-radius:50%;translate:-50% -50%;transform:translateZ(-90px);transition:transform 1s var(--ease),border-color .6s}
+.archer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.archer img.base{opacity:.2;-webkit-mask-image:radial-gradient(ellipse 62% 60% at 55% 42%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 55% 42%,#000 45%,transparent 100%)}
+.archer img.lit{filter:contrast(1.25) brightness(1.15) drop-shadow(0 0 30px rgba(244,244,242,.25));-webkit-mask-image:radial-gradient(circle var(--r) at var(--cx) var(--cy),#000 0,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:radial-gradient(circle var(--r) at var(--cx) var(--cy),#000 0,rgba(0,0,0,.55) 45%,transparent 100%);transition:--r .5s}
+.archer .ring{position:absolute;left:58%;top:36%;width:72%;aspect-ratio:1;border:1px solid rgba(244,244,242,.07);border-radius:50%;translate:-50% -50%;transform:translateZ(-90px);transition:transform 1s var(--ease),border-color .6s}
 .archer .ring.r2{width:98%;border-style:dashed;transform:translateZ(-140px)}
-.archer:hover .ring{border-color:rgba(244,244,242,.3);transform:translateZ(-90px) scale(1.06)}
+.archer.on .ring{border-color:rgba(244,244,242,.22);transform:translateZ(-90px) scale(1.05)}
+/* Astra mark carried at the arrowhead */
+.archer .mark{position:absolute;left:96.2%;top:21.4%;width:5.4%;aspect-ratio:1;translate:-50% -50%;transform:translateZ(40px);display:grid;place-items:center;border-radius:28%;background:var(--text);color:var(--bg);box-shadow:0 0 0 6px rgba(244,244,242,.08),0 0 40px rgba(244,244,242,.45);animation:markpulse 3s ease-in-out infinite;transition:transform .6s var(--ease)}
+.archer .mark svg{width:62%;height:62%}
+.archer.on .mark{transform:translateZ(60px) scale(1.25) rotate(120deg)}
+@keyframes markpulse{50%{box-shadow:0 0 0 12px rgba(244,244,242,.03),0 0 70px rgba(244,244,242,.6)}}
 /* arrow of light fired on hover, along the statue's arrow */
-.shot{position:absolute;left:56%;top:31.2%;width:42%;height:2px;transform-origin:left center;transform:rotate(-12.5deg) translateZ(30px);pointer-events:none}
+.shot{position:absolute;left:55%;top:30.6%;width:40%;height:2px;transform-origin:left center;transform:rotate(-12.5deg) translateZ(30px);pointer-events:none}
 .shot::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff);transform:scaleX(0);transform-origin:left;opacity:0;border-radius:2px;box-shadow:0 0 14px #fff}
 .archer.fire .shot::before{animation:shot .9s cubic-bezier(.2,.8,.2,1)}
 @keyframes shot{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1) translateX(160%);opacity:0}}
 .archer .tagc{position:absolute;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;border:1px solid var(--line2);background:rgba(11,11,11,.7);backdrop-filter:blur(8px);font:500 11.5px var(--mono);color:var(--t2);white-space:nowrap;opacity:0;transform:translateZ(70px) translateY(8px);transition:opacity .5s,transform .6s var(--ease)}
 .archer .tagc::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
-.archer .tagc.t1{left:8%;top:20%}.archer .tagc.t2{right:10%;top:52%;transition-delay:.08s}.archer .tagc.t3{left:14%;top:70%;transition-delay:.16s}
+.archer .tagc.t1{left:8%;top:20%}.archer .tagc.t2{right:10%;top:52%;transition-delay:.08s}.archer .tagc.t3{left:6%;top:60%;transition-delay:.16s}
 .archer .tagc.t2::before{background:var(--err)}
-.archer:hover .tagc{opacity:1;transform:translateZ(70px)}
+.archer.on .tagc{opacity:1;transform:translateZ(70px)}
 .scroll-cue{position:absolute;left:50%;bottom:26px;width:22px;height:34px;border:1.5px solid var(--line2);border-radius:12px;transform:translateX(-50%);z-index:3}
 .scroll-cue span{position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--t2);animation:cue 1.8s infinite}
 @keyframes cue{60%{transform:translateY(9px);opacity:0}100%{opacity:0}}
@@ -257,7 +262,8 @@ h1 em,h2 em{font-style:normal;color:var(--t3)}
 @media (max-width:980px){
   .core,.how,.q-grid{grid-template-columns:1fr}
   .features,.go-grid{grid-template-columns:repeat(2,1fr)}
-  .archer{width:92vw;right:-22vw;bottom:auto;top:4%}
+  .archer{width:110vw;right:-34vw;top:0;--r:9999px}
+  .archer img.lit{opacity:.3}
   .archer .tagc{display:none}
   .hero-fade{background:linear-gradient(to bottom,rgba(11,11,11,.5),rgba(11,11,11,.82) 55%,var(--bg))}
   .stack-wrap{position:relative;top:0;height:400px;order:-1}

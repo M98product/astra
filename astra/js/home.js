@@ -8,16 +8,22 @@
   const archer = document.getElementById('archer');
   if (archer && hero) {
     const fire = () => { archer.classList.remove('fire'); void archer.offsetWidth; archer.classList.add('fire'); burst(); };
+    let inside = false;
     hero.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect();
+      const r = hero.getBoundingClientRect(), a = archer.getBoundingClientRect();
       mx = (e.clientX - r.left) / r.width * 2 - 1; my = (e.clientY - r.top) / r.height * 2 - 1;
+      // the light follows the cursor and grows as it enters the statue
+      const ax = (e.clientX - a.left) / a.width, ay = (e.clientY - a.top) / a.height;
+      const now = ax > 0.12 && ax < 1 && ay > 0.02 && ay < 0.95;
+      archer.style.setProperty('--cx', `${ax * 100}%`); archer.style.setProperty('--cy', `${ay * 100}%`);
+      archer.style.setProperty('--r', `${now ? Math.round(a.width * 0.42) : Math.round(a.width * 0.14)}px`);
+      if (now !== inside) { inside = now; archer.classList.toggle('on', now); if (now && !still) fire(); }
       if (still) return;
-      archer.style.setProperty('--ay', `${mx * 7}deg`); archer.style.setProperty('--ax', `${-my * 5}deg`);
+      archer.style.setProperty('--ay', `${mx * 6}deg`); archer.style.setProperty('--ax', `${-my * 4}deg`);
       archer.style.setProperty('--tx', `${mx * -14}px`); archer.style.setProperty('--ty', `${my * -10}px`);
     });
-    hero.addEventListener('pointerleave', () => { mx = my = 0; ['--ay', '--ax', '--tx', '--ty'].forEach((k) => archer.style.removeProperty(k)); });
-    archer.addEventListener('pointerenter', fire);
-    archer.addEventListener('click', fire);
+    hero.addEventListener('pointerleave', () => { mx = my = 0; inside = false; archer.classList.remove('on'); ['--ay', '--ax', '--tx', '--ty'].forEach((k) => archer.style.removeProperty(k)); archer.style.setProperty('--r', '0px'); });
+    hero.addEventListener('click', (e) => { if (!e.target.closest('a,button') && inside) fire(); });
   }
 
   /* ---------- 3D scene: rotating lattice cube + transactions deflected by the shield ---------- */
