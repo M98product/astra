@@ -6,5 +6,5 @@
 window.ASTRA = {
   // Contract address shown in the header. Paste it between the quotes.
   // Leave empty ('') to show "CA · soon".
-  ca: '',
+  ca: 'HVSRPqf2EknTq9DaJC3bgNPgkxeLrrN2qqFAGQGFpump',
 };
