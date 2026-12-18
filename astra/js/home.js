@@ -81,7 +81,7 @@
     addEventListener('scroll', () => { gone = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.8))); archer.style.setProperty('--gone', gone.toFixed(3)); }, { passive: true });
     new IntersectionObserver(([e]) => { const was = vis; vis = e.isIntersecting; if (vis && !was && P) requestAnimationFrame(frame); }).observe(hero);
     addEventListener('resize', size);
-    img.onload = () => { size(); build(); }; img.src = '/img/archer.webp';
+    img.onload = () => { size(); build(); }; img.src = '/img/archer.webp?v=2';
   }
 
   /* ---------- 3D scene: rotating lattice cube + transactions deflected by the shield ---------- */
