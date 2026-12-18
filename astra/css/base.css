@@ -69,7 +69,7 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 .bar.scrolled{border-color:var(--line)}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:17px;letter-spacing:-.02em}
 .logo svg{width:28px;height:28px;color:var(--text);transition:transform .6s var(--ease)}
-.logo:hover svg{transform:rotate(120deg) scale(1.08)}
+.logo:hover svg{transform:rotate(-10deg) scale(1.1)}
 .logo b{font-weight:700}
 .logo span{font-weight:400;color:var(--t2);margin-left:-4px}
 .nav{display:flex;gap:4px;margin-left:12px}

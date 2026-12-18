@@ -74,7 +74,7 @@ Tout compte ECDSA peut en théorie être cassé par un ordinateur quantique suff
 | `lib/` | `router.js`, `chain.js` (RPC + explorateur), `analyze.js` (règles + score quantique), `ai.js` (Astra Core) |
 | `scripts/dev.mjs` | Serveur local |
 | `test/` | Tests (`node --test`) |
-| `astra/img/` | Logo : `cube.svg` / `cube.png` (icône carrée), `mark.svg` (favicon), `logo.svg` (version longue), `og.png` |
+| `astra/img/` | Logo : `symbol.svg` / `symbol.png` (icône carrée), `mark.svg` (favicon), `logo.svg` (version longue), `og.png` |
 
 ## Limites connues (bêta)
 

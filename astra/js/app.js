@@ -63,7 +63,7 @@
   $('#lockBtn').addEventListener('click', () => { S.signers = null; S.screen = 'lock'; render(); });
 
   // ---------------- screens ----------------
-  const CUBE = '<svg viewBox="100 100 312 312" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="26" stroke-linejoin="round"><path d="M256 126 366 184 256 238 146 184Z"/><path d="M128 222 234 280V394L128 334Z"/><path d="M384 222 278 280V394L384 334Z"/></g></svg>';
+  const CUBE = '<svg viewBox="72 72 368 368" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><path d="M91.0 157.3 133.0 146.1 133.0 330.1 91.0 173.3Z"/><path d="M163.0 138.1 205.0 126.8 205.0 412.5 163.0 423.8Z"/><path d="M235.0 118.8 277.0 107.5 277.0 393.2 235.0 404.5Z"/><path d="M307.0 99.5 349.0 88.2 349.0 373.9 307.0 385.2Z"/><path d="M379.0 181.9 421.0 338.7 421.0 354.7 379.0 365.9Z"/></g></svg>';
 
   function vWelcome() {
     return `<section class="center">
