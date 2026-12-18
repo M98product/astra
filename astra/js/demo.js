@@ -8,7 +8,7 @@
   const EXCHANGE = '0x9f2c41d8e7b6a5c4d3e2f1a0b9c8d7e6f5a4b3c2';
   // Same first 4 and last 4 hex characters as FRIEND: an address-poisoning lookalike.
   const POISON = '0x5c3e' + '00d1ab0c4f9e7a2b6c8d0e1f3a5b7c9d' + '1e8a';
-  const DRAINER = '0x' + 'dead' + rh(16);
+  const DRAINER = '0x' + 'dead' + rh(18);
   const SHADY_TOKEN = '0x' + rh(20);
 
   const D = {
