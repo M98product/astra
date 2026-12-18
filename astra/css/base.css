@@ -153,3 +153,5 @@ body{background:transparent}
 .fx-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
 @media (prefers-reduced-motion:reduce){.fx-band{animation:none}}
 .fx.lite .fx-band{animation:none;opacity:.6}
+
+.bar .logo svg{width:34px;height:34px}
