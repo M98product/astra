@@ -24,6 +24,24 @@
     t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200);
   };
 
+  /* ---------- CA chip in the header (value comes from js/config.js) ---------- */
+  const slot = document.querySelector('.bar-r');
+  if (slot) {
+    const ca = String((window.ASTRA && window.ASTRA.ca) || '').trim();
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ca' + (ca ? '' : ' soon');
+    const short = ca.length > 14 ? `${ca.slice(0, 6)}…${ca.slice(-4)}` : ca;
+    b.innerHTML = '<b>CA</b><span></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>';
+    b.querySelector('span').textContent = ca ? short : 'soon';
+    b.title = ca ? `Copy contract address: ${ca}` : 'Contract address coming soon';
+    if (ca) b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(ca); } catch { const t = document.createElement('textarea'); t.value = ca; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch {} t.remove(); }
+      b.classList.add('ok'); b.querySelector('span').textContent = 'Copied'; window.toast('Contract address copied');
+      setTimeout(() => { b.classList.remove('ok'); b.querySelector('span').textContent = short; }, 1600);
+    }); else b.disabled = true;
+    slot.prepend(b);
+  }
+
   /* ---------- page transitions: curtain out, then navigate; curtain lifts on arrival ---------- */
   if (!still) {
     try { if (sessionStorage.getItem('astra.nav')) { sessionStorage.removeItem('astra.nav'); document.body.classList.add('in'); setTimeout(() => document.body.classList.remove('in'), 700); } } catch {}

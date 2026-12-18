@@ -6,6 +6,10 @@ Wallet non-custodial sur **Robinhood Chain** (L2 Ethereum, Arbitrum Orbit, gas e
 - `/app` : l'application (création du wallet, envoi, réception, analyse, Astra Core, réglages)
 - `/app?demo=1` : la démo (wallet fictif, attaques simulées en direct, rien n'est envoyé)
 
+## Réglage rapide : l'adresse du contrat (CA)
+
+La pastille **CA** dans l'en-tête, à côté du bouton de démo, se règle dans un seul fichier : [`astra/js/config.js`](https://github.com/M98product/astra/edit/main/astra/js/config.js). Ouvrez ce lien, collez l'adresse entre les guillemets de `ca: ''`, puis cliquez sur **Commit changes**. Vercel redéploie tout seul. Tant que la valeur est vide, la pastille affiche « CA · soon ».
+
 ## Lancer le projet
 
 ### En local

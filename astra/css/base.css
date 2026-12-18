@@ -132,3 +132,13 @@ body.in .curtain{clip-path:inset(0 0 100% 0);transition-duration:.55s}
 [data-tilt]:hover::before{opacity:1}
 [data-reveal][data-tilt].in{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 [data-reveal][data-tilt].in.live{transition:transform .08s linear,border-color .3s}
+
+/* ---------- CA chip ---------- */
+.ca{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 4px;border-radius:99px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--t2);font:500 12.5px var(--mono);transition:border-color .2s,color .2s,background .2s,transform .25s var(--ease)}
+.ca b{display:grid;place-items:center;height:24px;padding:0 9px;border-radius:99px;background:var(--text);color:var(--bg);font:600 11px var(--mono);letter-spacing:.06em}
+.ca svg{width:14px;height:14px;transition:transform .25s var(--ease)}
+.ca:hover:not(:disabled){border-color:#555;color:var(--text);background:rgba(255,255,255,.07);transform:translateY(-2px)}
+.ca:hover:not(:disabled) svg{transform:scale(1.15)}
+.ca.ok{border-color:rgba(74,222,128,.5);color:var(--ok)}
+.ca.soon{cursor:default;opacity:.7}.ca.soon svg{display:none}.ca.soon{padding-right:14px}
+@media (max-width:520px){.ca span{display:none}.ca,.ca.soon{padding:0 4px;gap:0}.ca svg{display:none}}
