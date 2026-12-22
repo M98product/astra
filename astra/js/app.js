@@ -147,7 +147,7 @@ async function reply(h, L, signal, onText, auto, launch, story) {
   if (ART) {
     ai ??= await Promise.race([window.claude.use('sample'), new Promise((r) => setTimeout(r, 20000, null))]);
     if (!ai) throw { msg: 'The crew can’t answer here. Open the page on claude.ai while signed in.' };
-    const p = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, msgs, { auto, launch, story });
+    const p = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, msgs, { auto, launch, story, speed: S.speed });
     let got = '';
     try { const res = await ai(p.system + '\n\n' + p.user, { signal, cache: false, onText: ({ text }) => { got = text; onText(text); } }); granted = true; got = res.text; return res.text; }
     catch (e) {
@@ -157,7 +157,7 @@ async function reply(h, L, signal, onText, auto, launch, story) {
     } finally { if (got) spend((p.system.length + p.user.length + got.length) / 4); }
   }
   let r;
-  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto, launch: !!launch, story: !!story }) }); }
+  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto, launch: !!launch, story: !!story, speed: S.speed }) }); }
   catch { throw { msg: 'Can’t reach the server. Check your connection.' }; }
   if (!r.ok) { const j = await r.json().catch(() => null);
     if (j?.error?.code === 'TOKENS') { if (!auto) spend(T().limit); throw { msg: outMsg(), retry: 0 }; }
@@ -185,7 +185,7 @@ async function ask(auto = false) {
   reply(h, L, ctl.signal, (t) => { target = t; }, auto, launch, auto && id === 'general')
     .then((t) => { target = t; }, (e) => { err = e; if (e?.text) target = e.text; })
     .finally(() => { done = true; });
-  let idx = 0, chars = 0, hold = performance.now() + 1000;
+  let idx = 0, chars = 0, fast = !auto && S.speed === 'high', hold = performance.now() + (fast ? 300 : 1000);
   const tidy = (t) => (t.split('**').length % 2 ? t : t.replace(/\*\*(?![\s\S]*\*\*)/, '')); // no stray ** while a bold word is half written
   await new Promise((res) => {
     const step = () => {
@@ -194,8 +194,8 @@ async function ask(auto = false) {
       if (!cur) { if (done) return res(); }
       else if (now >= hold) {
         if (chars < cur.t.length) {
-          chars = Math.min(cur.t.length, chars + Math.max(1, Math.ceil((cur.t.length - chars) / 260)));
-        } else if (idx < all.length - 1) { idx++; chars = 0; hold = now + 1100 + Math.random() * 700; }
+          chars = Math.min(cur.t.length, chars + Math.max(fast ? 4 : 1, Math.ceil((cur.t.length - chars) / (fast ? 60 : 260))));
+        } else if (idx < all.length - 1) { idx++; chars = 0; hold = now + (fast ? 350 : 1100 + Math.random() * 700); }
         else if (done) return res();
       }
       const now2 = all[idx];
@@ -295,6 +295,22 @@ function soundUI() {
   b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on);
   b.title = on ? 'Mute the sound' : 'Turn the sound on'; b.setAttribute('aria-label', b.title);
 }
+// Speed: how long the crew thinks. Slower means more thinking and more tokens.
+const SPD = { low: ['Low', 'Thinks longer, fuller answers. Uses more tokens.'], medium: ['Medium', 'For everyday questions.'], high: ['High', 'Short, quick answers. Uses fewer tokens.'] };
+const spdUI = () => {
+  S.speed = SPD[S.speed] ? S.speed : 'medium'; $('spv').textContent = SPD[S.speed][0];
+  $('spm').innerHTML = Object.entries(SPD).map(([k, [n, d]]) => `<button type="button" role="menuitemradio" aria-checked="${k === S.speed}" data-speed="${k}"><b>${n}</b><small>${d}</small></button>`).join('');
+};
+const spdOpen = (on) => { $('spm').hidden = !on; $('spb').setAttribute('aria-expanded', on); if (on) $('spm').querySelector('[aria-checked=true]').focus(); };
+$('spb').onclick = () => spdOpen($('spm').hidden);
+$('spm').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.speed = b.dataset.speed; save(); spdUI(); spdOpen(false); $('spb').focus(); };
+$('spm').onkeydown = (e) => {
+  const a = [...$('spm').children], i = a.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); a[(i + (e.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length].focus(); }
+  if (e.key === 'Escape') { spdOpen(false); $('spb').focus(); }
+};
+addEventListener('pointerdown', (e) => { if (!e.target.closest('.spd')) spdOpen(false); });
+
 // Updates: the button beside the name. A dot shows until the newest one has been seen.
 const upKey = UPDATES[0] ? UPDATES[0].date + UPDATES[0].title : '';
 const upUI = () => { $('upb').hidden = !upKey; $('updot').hidden = S.seen === upKey; $('upb').setAttribute('aria-label', S.seen === upKey ? 'Updates' : 'Updates, new'); };
@@ -415,7 +431,7 @@ const start = (d) => {
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;
-  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); modeUI(); upUI(); tokUI(); draw(); splash();
+  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); modeUI(); upUI(); spdUI(); tokUI(); draw(); splash();
   if (!ART) fetch('/api/status').then((r) => r.json()).then((j) => tokensFrom(j.tokens)).catch(() => {}); plan(ART ? undefined : 5000);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));

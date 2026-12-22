@@ -43,7 +43,7 @@ test('clean : ne garde que les personnages connus et borne les textes', () => {
   assert.equal(c.msgs.length, 1);
   assert.equal(c.msgs[0].t.length, 4000);
   assert.equal(c.auto, false);
-  assert.deepEqual(clean(null), { room: { name: 'channel', dm: false }, who: [], msgs: [], auto: false, launch: false, story: false });
+  assert.deepEqual(clean(null), { room: { name: 'channel', dm: false }, who: [], msgs: [], auto: false, launch: false, story: false, speed: 'medium' });
   assert.equal(clean({ auto: true, who: ['zest', 'abel'] }).auto, true);
   assert.equal(clean({ auto: true, who: ['zest'], room: { dm: true } }).auto, false);
 });
@@ -149,4 +149,14 @@ test('épisodes : trois parties par jour, les mêmes pour tous ; relations valid
   const p = buildPrompt({ name: 'general' }, ['abel', 'zest'], [], { auto: true, story: true }).system;
   assert.match(p, /today’s episode, described below/); assert.match(p, /owes him four euros/); assert.doesNotMatch(p, /Tuile’s commas/);
   assert.doesNotMatch(buildPrompt({ name: 'Coco', dm: true }, ['coco'], [{ w: 'me', t: 'hi' }]).system, /Today’s episode/);
+});
+
+test('vitesse : règle la réflexion et le plafond de tokens, sans toucher au bavardage automatique', async () => {
+  const run = async (extra) => { let s; await open(env, clean({ ...body, ...extra }), undefined, async (u, o) => { s = JSON.parse(o.body); return sse([]); }); return s; };
+  const [lo, me, hi] = [await run({ speed: 'low' }), await run({ speed: 'medium' }), await run({ speed: 'high' })];
+  assert.deepEqual([lo, me, hi].map((s) => s.reasoning_effort), ['high', 'medium', 'low']);
+  assert.ok(lo.max_completion_tokens > me.max_completion_tokens && me.max_completion_tokens > hi.max_completion_tokens);
+  assert.match(hi.messages[0].content, /Quick mode/); assert.match(lo.messages[0].content, /Take your time/); assert.doesNotMatch(me.messages[0].content, /Quick mode|Take your time/);
+  assert.equal(clean({ speed: 'constructor' }).speed, 'medium');
+  const a = await run({ speed: 'low', auto: true }); assert.equal(a.reasoning_effort, 'low'); assert.equal(a.max_completion_tokens, 1200);
 });

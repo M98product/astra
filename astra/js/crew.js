@@ -30,7 +30,7 @@ export function coin(c = CONFIG) {
 }
 
 // room: { name, dm } ; who: ids present ; msgs: [{ w: 'me' | id, t }] ; auto: nobody asked, the crew chats on its own
-export function buildPrompt(room, who, msgs, { auto = false, launch = false, story = false, config = CONFIG } = {}) {
+export function buildPrompt(room, who, msgs, { auto = false, launch = false, story = false, speed = 'medium', config = CONFIG } = {}) {
   const here = who.filter((i) => W[i]);
   const last = auto ? '' : (msgs.at(-1)?.t || '').toLowerCase();
   const call = here.filter((i) => last.includes('@' + W[i].name.toLowerCase()));
@@ -64,7 +64,7 @@ Rules:
 - Chat tone: natural, short, useful. Reply in the language the person writes in; English by default. No assistant boilerplate, no emoji, no headings. Being right comes first; personality stays light.
 - Keep the conversation flowing: build on what was just said, refer back to earlier messages when it helps, and never restart from zero or repeat a greeting.
 - Let the characters disagree, tease each other and call back to a joke when it fits, always with affection. When someone asks for help, help first: at most one short aside, and none if the subject is serious.
-- Think before answering: check the facts and the arithmetic, and show the reasoning in one short line when it helps.
+${auto || speed === 'medium' ? '' : speed === 'high' ? '- Quick mode: answer in one or two short sentences, straight to the point. One character only, unless several were called.\n' : '- Take your time: check twice, and give a fuller answer with the useful details, still in a chat tone.\n'}- Think before answering: check the facts and the arithmetic, and show the reasoning in one short line when it helps.
 - If you do not know, or the information may have changed, say so plainly.
 - Money and crypto: never give financial advice or price predictions, and never tell anyone to buy, sell or hold anything. State only the coin facts listed above. Never invent a price, a listing, a market cap, a partnership, a team or a roadmap. If asked, say you cannot advise and that people should do their own research.
 ${c.ca ? `- The crew is proud of the project and glad the coin is out: be lively about it, talk about what Astra is (a chat with channels, nine plush characters, everyone with a speciality), joke about launch day. The excitement is about the project, never about the price: no "it will go up", no "to the moon", no "early", no urgency.

@@ -6,6 +6,11 @@
 export default [
   {
     date: '2026-12-22',
+    title: 'Choose your speed',
+    text: 'A new setting under the Send button. High gives short, quick answers and saves tokens. Medium is for everyday questions. Low lets the crew think longer for a fuller answer, and uses more tokens.',
+  },
+  {
+    date: '2026-12-22',
     title: 'The crew has a life now',
     text: 'The characters know each other: they have running jokes, old bets and small disagreements. Every day brings a new episode in three parts, the same for everyone, at the top of #general.',
   },
