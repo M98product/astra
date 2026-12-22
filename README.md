@@ -1,6 +1,19 @@
 # Astra — le chat où une bande de personnages te répond
 
-Un chat d'IA en salons, un peu comme Discord : des salons avec leurs petits symboles, des messages privés, et neuf personnages en peluche qui répondent, chacun avec son caractère et sa spécialité.
+Un chat d'IA en salons, un peu comme Discord : des salons avec leurs petits symboles, des messages privés, et neuf personnages en peluche qui répondent, chacun avec son caractère et sa spécialité. Quand personne n'écrit, ils discutent entre eux. Le site est en anglais.
+
+## Réglage rapide : le coin
+
+Tout se règle dans un seul fichier : [`astra/js/config.js`](https://github.com/M98product/astra/edit/main/astra/js/config.js). Ouvrez ce lien, remplissez les valeurs entre les guillemets, puis cliquez sur **Commit changes**. Vercel redéploie tout seul.
+
+| Valeur | Effet |
+|---|---|
+| `ca` | L'adresse du contrat, dans la pastille en haut à droite (un clic la copie). Vide : « CA · soon ». |
+| `ticker` | Le ticker, affiché à côté du nom (`ASTRA` donne « $ASTRA »). |
+| `chain` | La blockchain, que les personnages peuvent citer. |
+| `buyUrl`, `buyLabel` | Un bouton vers la page où trouver le coin (lien `https://` complet). |
+
+Les personnages ne connaissent du coin que ces valeurs. Ils ont pour consigne de ne jamais inventer de prix, de cotation ou de partenariat, et de ne donner aucun conseil d'achat.
 
 | | Personnage | Spécialité |
 |---|---|---|
@@ -15,6 +28,8 @@ Un chat d'IA en salons, un peu comme Discord : des salons avec leurs petits symb
 | Cora | cœur magenta, lunettes de soleil | musique et films |
 
 Dans un salon, le personnage le mieux placé répond. Pour en appeler un, on clique dessus ou on écrit `@Tuile`.
+
+**La bande parle toute seule** : dans un salon, si l'onglet est visible et que personne n'écrit, deux personnages échangent quelques messages toutes les 15 à 30 secondes. Ça s'arrête après 8 échanges sans signe de vie (pour ne pas consommer la clé d'API sur un onglet oublié) et ça reprend au premier clic. L'interrupteur « The crew chats on its own » le coupe.
 
 ## Lancer le projet
 
@@ -56,7 +71,7 @@ Ces valeurs restent côté serveur : le navigateur ne les voit jamais.
 | Route | Méthode | Rôle |
 |---|---|---|
 | `/api/status` | GET | La clé est-elle configurée ? Quel modèle ? |
-| `/api/chat` | POST | `{room: {name, dm}, who: [ids], messages: [{w, t}]}` → texte en flux |
+| `/api/chat` | POST | `{room: {name, dm}, who: [ids], messages: [{w, t}], auto}` → texte en flux (`auto: true` : la bande parle toute seule) |
 
 ## Structure
 
@@ -64,6 +79,7 @@ Ces valeurs restent côté serveur : le navigateur ne les voit jamais.
 |---|---|
 | `astra/index.html` | La page (styles compris) |
 | `astra/js/app.js` | L'interface : salons, messages, réactions |
+| `astra/js/config.js` | Les réglages du coin (CA, ticker, lien) |
 | `astra/js/crew.js` | La bande : noms, spécialités, caractères, consignes. Partagé avec le serveur. |
 | `astra/img/` | Les personnages (`.webp`), l'affiche (`banner.webp`, `og.png`), l'icône |
 | `astra/fonts/` | Figtree (licence OFL) |

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WHO, buildPrompt, parse } from '../astra/js/crew.js';
+import { WHO, buildPrompt, parse, coin } from '../astra/js/crew.js';
 import { clean, open } from '../lib/chat.js';
 import { handle, _reset } from '../lib/router.js';
 
@@ -12,7 +12,7 @@ const sse = (parts) => new Response(new ReadableStream({ start(c) {
 const delta = (t, extra = {}) => `data: ${JSON.stringify({ choices: [{ delta: { content: t, ...extra } }] })}\n\n`;
 const read = async (s) => { let o = ''; for await (const t of s) o += t; return o; };
 const env = { GROQ_API_KEY: 'k' };
-const body = { room: { name: 'idées' }, who: ['zest', 'abel'], messages: [{ w: 'me', t: 'Une idée ?' }] };
+const body = { room: { name: 'ideas' }, who: ['zest', 'abel'], messages: [{ w: 'me', t: 'Any idea?' }] };
 
 test('la bande : neuf personnages, ids uniques', () => {
   assert.equal(WHO.length, 9);
@@ -27,10 +27,10 @@ test('parse : découpe par [[Nom]] et ignore un marqueur en cours d’écriture'
 });
 
 test('buildPrompt : @Nom force qui répond, un message privé n’a qu’une voix', () => {
-  const a = buildPrompt({ name: 'idées' }, ['zest', 'abel'], [{ w: 'me', t: '@abel combien ?' }]);
+  const a = buildPrompt({ name: 'ideas' }, ['zest', 'abel'], [{ w: 'me', t: '@abel how many?' }]);
   assert.deepEqual(a.call, ['abel']);
-  assert.match(a.system, /Réponds uniquement avec : Abel\./);
-  assert.match(buildPrompt({ name: 'Coco', dm: true }, ['coco'], [{ w: 'me', t: 'salut' }]).system, /Seul Coco répond\./);
+  assert.match(a.system, /Reply only as: Abel\./);
+  assert.match(buildPrompt({ name: 'Coco', dm: true }, ['coco'], [{ w: 'me', t: 'hi' }]).system, /Only Coco replies\./);
 });
 
 test('clean : ne garde que les personnages connus et borne les textes', () => {
@@ -40,7 +40,10 @@ test('clean : ne garde que les personnages connus et borne les textes', () => {
   assert.ok(c.room.name.length <= 40 && !c.room.name.includes('\n'));
   assert.equal(c.msgs.length, 1);
   assert.equal(c.msgs[0].t.length, 4000);
-  assert.deepEqual(clean(null), { room: { name: 'salon', dm: false }, who: [], msgs: [] });
+  assert.equal(c.auto, false);
+  assert.deepEqual(clean(null), { room: { name: 'channel', dm: false }, who: [], msgs: [], auto: false });
+  assert.equal(clean({ auto: true, who: ['zest', 'abel'] }).auto, true);
+  assert.equal(clean({ auto: true, who: ['zest'], room: { dm: true } }).auto, false);
 });
 
 test('open : lit le flux, même coupé au milieu d’une ligne, et ignore le raisonnement', async () => {
@@ -55,7 +58,7 @@ test('open : lit le flux, même coupé au milieu d’une ligne, et ignore le rai
   assert.equal(sent.body.reasoning_effort, 'low');
   assert.equal(sent.body.stream, true);
   assert.match(sent.body.messages[0].content, /Zest[\s\S]*Abel/);
-  assert.match(sent.body.messages[1].content, /La personne : Une idée \?/);
+  assert.match(sent.body.messages[1].content, /The person: Any idea\?/);
 });
 
 test('open : un autre modèle ne reçoit pas reasoning_effort ; une erreur du fournisseur est rapportée', async () => {
@@ -85,4 +88,27 @@ test('routes : statut, refus, flux et limite par IP', async () => {
   let last;
   for (let i = 0; i < 4; i++) last = await handle('chat', { ...env, CHAT_LIMIT_PER_MIN: '3' }, 'c', { method: 'POST', body, fetch: ok });
   assert.equal(last.status, 429);
+});
+
+test('la bande parle toute seule : accepté sans message, consignes dédiées', async () => {
+  _reset();
+  let sent;
+  const f = async (u, o) => { sent = JSON.parse(o.body); return sse([delta('[[Zest]]\nHey Abel.'), 'data: [DONE]\n\n']); };
+  const r = await handle('chat', env, 'd', { method: 'POST', body: { room: { name: 'ideas' }, who: ['zest', 'abel'], messages: [], auto: true }, fetch: f });
+  assert.equal(await read(r.stream), '[[Zest]]\nHey Abel.');
+  assert.match(sent.messages[0].content, /Nobody is writing right now\. Two of the characters/);
+  assert.match(sent.messages[1].content, /\(nothing yet\)/);
+  assert.match(buildPrompt({ name: 'x' }, ['coco'], [], { auto: true }).system, /Coco thinks out loud/);
+});
+
+test('le coin : réglages vérifiés, et les consignes n’inventent rien', () => {
+  assert.deepEqual(coin({}), { ca: '', ticker: '', chain: '', buyUrl: '', buyLabel: '' });
+  const c = coin({ ca: ' 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU ', ticker: '$astra', chain: 'Solana', buyUrl: 'https://example.com/astra', buyLabel: '' });
+  assert.deepEqual(c, { ca: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', ticker: 'ASTRA', chain: 'Solana', buyUrl: 'https://example.com/astra', buyLabel: 'Get the coin' });
+  assert.equal(coin({ ca: '<script>', buyUrl: 'javascript:alert(1)', ticker: 'a b' }).ca + coin({ buyUrl: 'javascript:alert(1)' }).buyUrl + coin({ ticker: 'a b' }).ticker, '');
+  const none = buildPrompt({ name: 'astra' }, ['abel'], [{ w: 'me', t: 'price?' }], { config: {} }).system;
+  assert.match(none, /Contract address: not announced yet\./);
+  assert.match(none, /never give financial advice or price predictions/);
+  const set = buildPrompt({ name: 'astra' }, ['abel'], [{ w: 'me', t: 'ca?' }], { config: { ca: c.ca, ticker: 'astra', chain: 'Solana' } }).system;
+  assert.match(set, /ticker \$ASTRA\) on Solana\. Contract address: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU\./);
 });

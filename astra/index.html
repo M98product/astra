@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Astra chat</title>
-<meta name="claude:search" content="Un chat d'IA en salons, façon Discord : une bande de neuf personnages en peluche répond aux messages, chacun avec son caractère et sa spécialité. On écrit dans un salon, on appelle quelqu'un avec @, on ouvre un message privé ou on crée ses salons. Interface blanche et simple, avec une affiche noire où le nom brille en arc-en-ciel au-dessus de la bande.">
-<meta name="description" content="Astra, le chat où une bande de personnages te répond : des salons, des symboles, et quelqu'un pour chaque sujet.">
+<title>Astra</title>
+<meta name="claude:search" content="A channel-based AI chat, a bit like Discord: a crew of nine plush characters answers, each with its own personality and speciality, and they chat among themselves when nobody writes. You write in a channel, call someone with @, open a direct message or create channels. White, simple interface with a pastel poster of the crew, and a coin contract-address pill at the top right.">
+<meta name="description" content="Astra: the chat where a crew of plush characters answers you, and keeps talking when you don’t.">
 <meta property="og:title" content="Astra">
-<meta property="og:description" content="Le chat où une bande de personnages te répond.">
+<meta property="og:description" content="The chat where a crew of characters answers you.">
 <meta property="og:image" content="/img/og.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/icon-512.png">
@@ -13,16 +13,19 @@
 <style>
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
 :root{color-scheme:light;--ink:#17171a;--mut:#6b6b73;--line:#ececef;--soft:#f5f5f6}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Figtree,"Helvetica Neue",Arial,sans-serif;display:grid;grid-template-columns:256px minmax(0,1fr);overflow:hidden}
+*{box-sizing:border-box;min-width:0}html{height:100%;overflow:hidden}
+body{margin:0;position:fixed;inset:0;background:#fff;color:var(--ink);font:16px/1.5 Figtree,"Helvetica Neue",Arial,sans-serif;display:grid;grid-template-columns:256px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 img{display:block}svg.s{display:block;flex:none}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-aside{border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%;overflow-y:auto;padding:16px 10px;background:#fff}
+aside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:16px 10px;background:#fff}
 .brand{font-weight:800;font-size:26px;letter-spacing:-.045em;line-height:1;padding:4px 10px 18px;display:flex;align-items:center;gap:8px}
-.brand img{width:36px;height:36px;margin:-6px 0}
+.brand img{width:36px;height:36px;margin:-6px 0}.brand span{font-size:14px;font-weight:700;letter-spacing:0;color:var(--mut);margin-left:2px}
+.foot{margin-top:auto;padding:18px 10px 2px;display:grid;gap:10px}.buy{display:block;text-align:center;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;padding:10px;border-radius:12px}
+.live{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;min-height:32px;cursor:pointer}.live input{appearance:none;flex:none;width:38px;height:22px;border-radius:11px;background:#cfcfd4;position:relative;margin:0;cursor:pointer;transition:background .15s}.live input::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}.live input:checked{background:var(--ink)}.live input:checked::after{transform:translateX(16px)}
+.fine{margin:0;font-size:13px;line-height:1.35;color:var(--mut)}
 aside h2{font-size:14px;font-weight:600;color:var(--mut);margin:0;padding:0 10px;display:flex;align-items:center;justify-content:space-between;min-height:36px}
 aside h2 button{width:36px;height:36px;margin-right:-8px;border-radius:10px;font-size:22px;line-height:1;color:var(--ink)}
 aside h2 button:hover,.row:hover{background:var(--soft)}
@@ -32,15 +35,16 @@ aside h2 button:hover,.row:hover{background:var(--soft)}
 .row[aria-current=true] small{color:#c9c9cf}.row img{width:32px;height:32px;margin:0 -3px 0 -5px}
 nav+h2{margin-top:16px!important}
 
-main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;overflow:hidden}
 header{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 20px;border-bottom:1px solid var(--line)}
 header h1{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.2;margin:0}header p{margin:0;font-size:14px;color:var(--mut);line-height:1.3}
 header>div{flex:1}header h1,header p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tb{min-height:40px;padding:0 13px;border-radius:12px;font-weight:600;font-size:15px;flex:none}.tb:hover{background:var(--soft)}#menu{display:none;width:44px;padding:0;margin-left:-10px}
+.tb{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center}.tb:hover{background:var(--soft)}.tb.sure{background:#c92a1e;color:#fff}.tb:disabled{opacity:.35;cursor:default}#menu{display:none;width:44px;margin-left:-10px}
+.ca{flex:none;height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:20px;font-weight:700;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.ca:not(:disabled):hover{background:var(--ink);color:#fff}.ca:disabled{cursor:default}
 claude-share{--claude-radius:12px;--claude-font-family:Figtree,sans-serif;flex:none}
 #log{overflow-y:auto;padding:20px 20px 8px;overscroll-behavior:contain}
 .in{max-width:760px;margin:0 auto}
-.hero{margin:0 0 18px;border-radius:24px;overflow:hidden;background:#000;aspect-ratio:1500/640}.hero img{width:100%;height:100%;object-fit:cover}
+.hero{margin:0 0 18px;border-radius:24px;overflow:hidden;background:#fff0e0;aspect-ratio:1500/640}.hero img{width:100%;height:100%;object-fit:cover}
 .m{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 12px;padding:7px 0;position:relative}
 .m>img{width:48px;height:48px;margin-top:-1px}
 .m b.n{font-weight:700}.m time{font-size:13px;color:var(--mut);margin-left:8px}
@@ -68,25 +72,26 @@ fieldset{border:0;padding:0;margin:0 0 16px}.pick{display:grid;grid-template-col
 .pick label{position:relative;display:grid;place-items:center;min-height:44px;margin:0;border-radius:14px;cursor:pointer;font-size:14px;font-weight:500;padding:4px 0}.pick input{position:absolute;opacity:0}.pick label:hover{background:var(--soft)}.pick label:has(:checked){box-shadow:inset 0 0 0 2px var(--ink)}.pick label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}.pick img{width:50px;height:50px;margin-bottom:3px}
 .acts{display:flex;gap:8px;justify-content:flex-end}.acts button{min-height:46px;padding:0 18px;border-radius:14px;font-weight:700}.acts [type=submit]{background:var(--ink);color:#fff}#del{margin-right:auto;color:#c92a1e;padding:0 8px}
 #shade{display:none}
-@media(max-width:640px){body{grid-template-columns:minmax(0,1fr)}#menu{display:block}aside{position:fixed;inset:0 auto 0 0;width:284px;z-index:6;transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility .2s}
-.open aside{transform:none;visibility:visible}.open #shade{display:block;position:fixed;inset:0;background:#17171a66;z-index:5}header{padding:8px 14px;gap:8px}.tb{padding:0 8px}footer{padding-inline:12px}#log{padding-inline:14px}
+@media(max-width:640px){body{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:0 auto 0 0;width:284px;z-index:6;transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility .2s}
+.open aside{transform:none;visibility:visible}.open #shade{display:block;position:fixed;inset:0;background:#17171a66;z-index:5}header{padding:8px 12px;gap:4px}#menu{display:grid}#hs{margin-right:4px}.ca{padding:0 10px;font-size:13px;margin-left:2px}footer{padding-inline:12px}#log{padding-inline:14px}
 #crew{height:62px;padding:0 2px}#crew button{height:62px;--y:8px}#crew button:nth-child(even){--y:16px}#crew img{width:62px}#hp{display:none}.hero{border-radius:18px}}
 @media(hover:none){.r button{opacity:1}}
 </style></head><body>
-<aside id="side" aria-label="Salons">
-<div class="brand"><img src="img/brume.webp" alt="">astra</div>
-<h2>Salons<button id="add" aria-label="Créer un salon">+</button></h2><nav id="rooms"></nav>
-<h2>Messages privés</h2><nav id="dms"></nav>
+<aside id="side" aria-label="Channels">
+<div class="brand"><img src="img/brume.webp" alt="">astra<span id="tick"></span></div>
+<h2>Channels<button id="add" aria-label="Create a channel">+</button></h2><nav id="rooms"></nav>
+<h2>Direct messages</h2><nav id="dms"></nav>
+<div class="foot"><a class="buy" id="buy" target="_blank" rel="noopener noreferrer" hidden></a><label class="live"><input type="checkbox" id="live" checked>The crew chats on its own</label><p class="fine">The crew are AI characters and can be wrong. Nothing here is financial advice.</p></div>
 </aside>
 <main>
-<header><button id="menu" class="tb" aria-label="Ouvrir les salons"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block;margin:auto"><path d="M3 7h16M3 15h10"/></svg></button><span id="hs"></span><div><h1 id="ht"></h1><p id="hp"></p></div><button class="tb" id="edit">Modifier</button><button class="tb" id="clear">Vider</button><claude-share></claude-share></header>
+<header><button id="menu" class="tb" aria-label="Open channels"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block;margin:auto"><path d="M3 7h16M3 15h10"/></svg></button><span id="hs"></span><div><h1 id="ht"></h1><p id="hp"></p></div><button class="tb" id="edit" aria-label="Edit channel" title="Edit channel"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l1-4L14 3l3 3L7 16z"/></svg></button><button class="tb" id="clear" aria-label="Clear messages" title="Clear messages"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5h14M8 5.5V3h4v2.5M5 5.5l1 11.5h8l1-11.5"/></svg></button><button class="ca" id="ca"></button><claude-share></claude-share></header>
 <section id="log" aria-label="Messages"><div class="in" id="msgs" aria-live="polite"></div></section>
-<footer><div id="crew" aria-label="Appeler un personnage"></div>
-<form id="f"><textarea id="q" rows="1" aria-label="Ton message"></textarea><button id="go">Envoyer</button></form></footer>
+<footer><div id="crew" aria-label="Call a character"></div>
+<form id="f"><textarea id="q" rows="1" aria-label="Your message"></textarea><button id="go">Send</button></form></footer>
 </main><div id="shade"></div>
-<dialog id="dlg" aria-labelledby="dt"><form id="df" method="dialog"><h2 id="dt"></h2><label for="dn">Nom</label><input type="text" id="dn" maxlength="28" required autocomplete="off">
-<fieldset><legend>Symbole</legend><div class="pick" id="ds"></div></fieldset><fieldset><legend>Qui est dedans</legend><div class="pick who" id="dw"></div></fieldset>
-<div class="acts"><button type="button" id="del">Supprimer</button><button type="button" id="no">Annuler</button><button type="submit" id="ok">Enregistrer</button></div></form></dialog>
-<noscript><p style="padding:24px">Astra a besoin de JavaScript pour fonctionner.</p></noscript>
+<dialog id="dlg" aria-labelledby="dt"><form id="df" method="dialog"><h2 id="dt"></h2><label for="dn">Name</label><input type="text" id="dn" maxlength="28" required autocomplete="off">
+<fieldset><legend>Symbol</legend><div class="pick" id="ds"></div></fieldset><fieldset><legend>Who’s in</legend><div class="pick who" id="dw"></div></fieldset>
+<div class="acts"><button type="button" id="del">Delete</button><button type="button" id="no">Cancel</button><button type="submit" id="ok">Save</button></div></form></dialog>
+<noscript><p style="padding:24px">Astra needs JavaScript to work.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body></html>

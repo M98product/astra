@@ -1,11 +1,11 @@
-// Astra : le chat. Tout l'état (salons, messages) reste dans le navigateur.
-import { WHO, W, buildPrompt, parse } from './crew.js';
+// Astra: the chat. All state (channels, messages) stays in the browser.
+import { WHO, W, buildPrompt, parse, coin } from './crew.js';
 
 const $ = (i) => document.getElementById(i);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const img = (id, a = '') => `<img src="img/${id}.webp" alt="${a}">`;
 
-// Les petits symboles des salons et des réactions
+// The little symbols for channels and reactions
 const SYM = {
   fleur: ['#ff7fb6', '<g><circle cx="12" cy="6.4" r="4.4"/><circle cx="17.4" cy="10.4" r="4.4"/><circle cx="15.3" cy="16.7" r="4.4"/><circle cx="8.7" cy="16.7" r="4.4"/><circle cx="6.6" cy="10.4" r="4.4"/></g><circle cx="12" cy="12" r="3" fill="#fff"/>'],
   eclair: ['#ffb800', '<path d="M13.5 2 4.5 13.5h6L9.5 22l10-12h-6.5z"/>'],
@@ -14,38 +14,40 @@ const SYM = {
   feuille: ['#4db533', '<path d="M4 20C2 9 9 3 21 3c0 12-6 19-17 17z"/><path d="M4 20 13.5 10.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'],
   coeur: ['#f0356b', '<path d="M12 21C5 16 2 12.5 2 8.5A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.5C22 12.5 19 16 12 21z"/>'],
   etoile: ['#ff8a1f', '<path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" stroke="#ff8a1f" stroke-width="1.5" stroke-linejoin="round"/>'],
+  piece: ['#f5a700', '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 9v6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'],
   lune: ['#8f73f5', '<path d="M20.5 14.5A9 9 0 1 1 10 3a7.5 7.5 0 0 0 10.5 11.5z"/>'],
 };
 const sym = (k, n = 22) => `<svg class="s" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${(SYM[k] || SYM.fleur)[0]}" aria-hidden="true">${(SYM[k] || SYM.fleur)[1]}</svg>`;
-const REACT = ['coeur', 'etoile', 'eclair', 'fleur'], SAY = { coeur: 'J’aime', etoile: 'Bien vu', eclair: 'Efficace', fleur: 'Mignon' };
+const REACT = ['coeur', 'etoile', 'eclair', 'fleur'], SAY = { coeur: 'Love', etoile: 'Good point', eclair: 'Useful', fleur: 'Cute' };
 
-const KEY = 'astra-chat-1';
+const KEY = 'astra-chat-2';
 const seed = () => ({
-  cur: 'general',
+  cur: 'general', auto: true,
   rooms: [
-    { id: 'general', name: 'général', s: 'fleur', who: WHO.map((w) => w.id) },
-    { id: 'idees', name: 'idées', s: 'eclair', who: ['zest', 'abel', 'brume'] },
-    { id: 'ecriture', name: 'écriture', s: 'lune', who: ['brume', 'coco', 'pouf'] },
+    { id: 'general', name: 'general', s: 'fleur', who: WHO.map((w) => w.id) },
+    { id: 'astra', name: 'astra', s: 'piece', who: ['pouf', 'abel', 'tuile', 'zest'] },
+    { id: 'ideas', name: 'ideas', s: 'eclair', who: ['zest', 'abel', 'brume'] },
+    { id: 'writing', name: 'writing', s: 'lune', who: ['brume', 'coco', 'pouf'] },
     { id: 'code', name: 'code', s: 'carre', who: ['tuile', 'abel'] },
-    { id: 'cuisine', name: 'cuisine', s: 'feuille', who: ['nilo', 'coco', 'zest'] },
-    { id: 'voyages', name: 'voyages', s: 'nuage', who: ['lagon', 'abel', 'nilo'] },
-    { id: 'sorties', name: 'sorties', s: 'etoile', who: ['cora', 'lagon', 'zest'] },
+    { id: 'food', name: 'food', s: 'feuille', who: ['nilo', 'coco', 'zest'] },
+    { id: 'travel', name: 'travel', s: 'nuage', who: ['lagon', 'abel', 'nilo'] },
+    { id: 'music', name: 'music', s: 'etoile', who: ['cora', 'lagon', 'zest'] },
   ],
   msgs: { general: [
-    { w: 'me', t: 'On est six ce soir, j’ai des pâtes, des courgettes et du citron. Je fais quoi ?', x: 1 },
-    { w: 'nilo', t: 'Pâtes courgette-citron. Râpe les courgettes, fais-les fondre 10 minutes à l’huile avec de l’ail, puis ajoute le zeste, un peu de jus et une louche d’eau de cuisson.', x: 1, r: ['coeur'] },
-    { w: 'abel', t: 'Pour six, comptez **600 g de pâtes** et quatre courgettes. Cinq, si Zest vient.', x: 1 },
+    { w: 'me', t: 'Six of us tonight. I have pasta, courgettes and a lemon. What do I make?', x: 1 },
+    { w: 'nilo', t: 'Lemon courgette pasta. Grate the courgettes, melt them for 10 minutes in olive oil with garlic, then add the zest, a little juice and a ladle of pasta water.', x: 1, r: ['coeur'] },
+    { w: 'abel', t: 'For six, count **600 g of pasta** and four courgettes. Five if Zest is coming.', x: 1 },
   ] },
   draft: {},
 });
 
 let S, ai, ctl, busy = null, bad = null;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const save = () => { try { for (const k in S.msgs) if (S.msgs[k].length > 200) S.msgs[k] = S.msgs[k].slice(-200); localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const room = () => S.rooms.find((r) => r.id === S.cur);
 const here = () => room() || { id: S.cur, dm: 1, name: W[S.cur.slice(3)].name, who: [S.cur.slice(3)] };
 const list = (id) => (S.msgs[id] ??= []);
 
-// Mise en forme légère : gras, code, listes. Tout le texte est échappé d'abord.
+// Light formatting: bold, code, lists. All text is escaped first.
 function md(s) {
   const inl = (x) => esc(x).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/@([A-Za-zÀ-ÿ]+)/g, (m, n) => (WHO.some((w) => w.name.toLowerCase() === n.toLowerCase()) ? `<mark>${m}</mark>` : m));
@@ -63,7 +65,7 @@ function md(s) {
     }).join('');
   }).join('');
 }
-const time = (d) => (d ? new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
+const time = (d) => (d ? new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
 
 function mhtml(m, i) {
   if (m.w === 'me') return `<div class="me"><div class="t">${md(m.t)}</div></div>`;
@@ -79,20 +81,20 @@ function crew() {
   const h = here(), t = busy?.room === S.cur ? busy.talk : [];
   if ($('crew').dataset.r !== S.cur + h.who) {
     $('crew').dataset.r = S.cur + h.who;
-    $('crew').innerHTML = h.who.map((id) => `<button type="button" data-w="${id}" aria-label="Appeler ${W[id].name}" title="${W[id].name}, ${W[id].job}">${img(id)}</button>`).join('');
+    $('crew').innerHTML = h.who.map((id) => `<button type="button" data-w="${id}" aria-label="Call ${W[id].name}" title="${W[id].name}, ${W[id].job}">${img(id)}</button>`).join('');
   }
   for (const b of $('crew').children) b.className = t.includes(b.dataset.w) ? 'talk' : '';
 }
-const HERO = '<figure class="hero"><img src="img/banner.webp" width="1500" height="640" alt="La bande d’Astra au complet sous le nom astra qui brille"></figure>';
+const HERO = '<figure class="hero"><img src="img/banner.webp" width="1500" height="640" alt="The whole Astra crew under the name astra"></figure>';
 function log(stick = 1) {
   const h = here(), L = list(S.cur), b = busy?.room === S.cur ? busy : null, demo = L.some((m) => m.x);
   let x = '';
   if (!h.dm && (demo || (!L.length && !b))) x += HERO;
-  if (demo) x += '<p class="note">Conversation d’exemple</p>';
-  if (!L.length && !b) x += `<div class="empty">${h.dm ? img(h.who[0]).replace('<img', '<img width="170"') : ''}<h2>${esc(h.name)}</h2><p>${h.dm ? `${h.name}, c’est ${W[h.who[0]].job}. Écris-lui, ça reste entre vous.` : 'Personne n’a encore parlé ici. Lance un sujet.'}</p></div>`;
+  if (demo) x += '<p class="note">Sample conversation</p>';
+  if (!L.length && !b) x += `<div class="empty">${h.dm ? img(h.who[0]).replace('<img', '<img width="170"') : ''}<h2>${esc(h.name)}</h2><p>${h.dm ? `${h.name} is the one for ${W[h.who[0]].job}. Say hi, it stays between you two.` : 'Nobody has talked here yet. Start something.'}</p></div>`;
   x += L.map(mhtml).join('');
   if (b) x += b.out.map((m) => mhtml(m, -1)).join('');
-  if (bad?.room === S.cur) x += `<div class="err" role="alert"><span>${esc(bad.msg)}</span>${bad.retry ? '<button id="again">Réessayer</button>' : ''}</div>`;
+  if (bad?.room === S.cur) x += `<div class="err" role="alert"><span>${esc(bad.msg)}</span>${bad.retry ? '<button id="again">Try again</button>' : ''}</div>`;
   $('msgs').innerHTML = x;
   if (stick) $('log').scrollTop = 1e9;
 }
@@ -102,72 +104,110 @@ function head() {
   $('ht').textContent = h.name;
   $('hp').textContent = h.dm ? W[h.who[0]].job : h.who.map((i) => W[i].name).join(', ');
   $('edit').hidden = !!h.dm; $('clear').disabled = !!busy;
-  $('q').placeholder = h.dm ? `Écrire à ${h.name}` : `Écrire dans ${h.name}`;
+  $('q').placeholder = h.dm ? `Message ${h.name}` : `Message #${h.name}`;
   btn();
 }
 function btn() {
   const on = !!busy, q = $('q');
-  $('go').textContent = on ? 'Stop' : 'Envoyer'; $('go').disabled = !on && !q.value.trim();
+  $('go').textContent = on ? 'Stop' : 'Send'; $('go').disabled = !on && !q.value.trim();
   q.style.height = '42px'; q.style.height = Math.min(160, q.scrollHeight) + 'px';
 }
 function draw() { side(); head(); crew(); log(); }
-function go(id) { S.draft[S.cur] = $('q').value; S.cur = id; $('q').value = S.draft[id] || ''; document.body.classList.remove('open'); save(); draw(); }
+function go(id) { S.draft[S.cur] = $('q').value; S.cur = id; $('q').value = S.draft[id] || ''; document.body.classList.remove('open'); save(); draw(); plan(7000); }
 
-// Deux façons d'obtenir une réponse : sur le site, le serveur (/api/chat) ;
-// dans un artefact Claude, la page demande directement à Claude.
-async function reply(h, L, signal, onText) {
+// Two ways to get a reply: on the site, the server (/api/chat);
+// inside a Claude artifact, the page asks Claude directly.
+const ART = !!window.claude?.use;
+let granted = false;
+async function reply(h, L, signal, onText, auto) {
   const msgs = L.slice(-24).map(({ w, t }) => ({ w, t }));
-  if (window.claude?.use) {
+  if (ART) {
     ai ??= await Promise.race([window.claude.use('sample'), new Promise((r) => setTimeout(r, 20000, null))]);
-    if (!ai) throw { msg: 'La bande ne peut pas répondre ici. Ouvre la page sur claude.ai en étant connecté.' };
-    const p = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, msgs);
-    try { return (await ai(p.system + '\n\n' + p.user, { signal, cache: false, onText: ({ text }) => onText(text) })).text; }
+    if (!ai) throw { msg: 'The crew can’t answer here. Open the page on claude.ai while signed in.' };
+    const p = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, msgs, { auto });
+    try { const res = await ai(p.system + '\n\n' + p.user, { signal, cache: false, onText: ({ text }) => onText(text) }); granted = true; return res.text; }
     catch (e) {
-      throw { text: e?.text, msg: e?.code === 'not_granted' ? 'Il faut autoriser la page à utiliser Claude pour que la bande réponde.'
-        : e?.code === 'rate_limited' ? 'Trop de messages d’un coup. Attends un peu.' : 'La réponse n’est pas arrivée.' };
+      throw { text: e?.text, msg: e?.code === 'not_granted' ? 'Allow the page to use Claude so the crew can answer.'
+        : e?.code === 'rate_limited' ? 'Too many messages at once. Give it a moment.' : 'The reply didn’t arrive.' };
     }
   }
   let r;
-  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs }) }); }
-  catch { throw { msg: 'Impossible de joindre le serveur. Vérifie ta connexion.' }; }
-  if (!r.ok) { const j = await r.json().catch(() => null); throw { msg: j?.error?.message || 'La réponse n’est pas arrivée.', retry: r.status !== 503 }; }
+  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto }) }); }
+  catch { throw { msg: 'Can’t reach the server. Check your connection.' }; }
+  if (!r.ok) { const j = await r.json().catch(() => null); throw { msg: j?.error?.message || 'The reply didn’t arrive.', retry: r.status !== 503 }; }
   const rd = r.body.getReader(), dec = new TextDecoder(); let full = '';
   try { for (;;) { const { done, value } = await rd.read(); if (done) break; full += dec.decode(value, { stream: true }); onText(full); } }
-  catch { throw { text: full, msg: 'La réponse a été coupée.' }; }
+  catch { throw { text: full, msg: 'The reply was cut off.' }; }
   return full;
 }
-async function ask() {
+// auto = nobody asked: the crew chats on its own, and a failure stays silent.
+async function ask(auto = false) {
   const h = here(), id = h.id, L = list(id);
-  const call = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, L.slice(-1)).call;
+  const call = auto ? [] : buildPrompt({ name: h.name, dm: !!h.dm }, h.who, L.slice(-1)).call;
   bad = null; ctl = new AbortController();
   busy = { room: id, out: [], talk: call.length ? call : h.dm ? h.who : [] };
-  head(); crew(); log();
-  let full = '';
+  head(); crew(); log(auto ? near() : 1);
+  let full = '', failed = false;
   const show = (text) => {
     if (!text.includes('[[') && text.length < 40) return;
     full = text; busy.out = parse(text, h.who); if (busy.out.length) busy.talk = [busy.out.at(-1).w];
-    if (S.cur === id) { const e = $('log'), st = e.scrollHeight - e.scrollTop - e.clientHeight < 90; crew(); log(st); }
+    if (S.cur === id) { const st = near(); crew(); log(st); }
   };
-  try { full = await reply(h, L, ctl.signal, show); if (!parse(full, h.who).length) bad = { room: id, msg: 'Pas de réponse cette fois.', retry: 1 }; }
-  catch (e) { if (e?.text) full = e.text; if (!ctl.signal.aborted) bad = { room: id, msg: e?.msg || 'La réponse n’est pas arrivée.', retry: e?.retry ?? 1 }; }
-  const d = Date.now(), out = parse(full, h.who);
+  try { full = await reply(h, L, ctl.signal, show, auto); if (!parse(full, h.who).length) { failed = true; if (!auto) bad = { room: id, msg: 'No reply this time.', retry: 1 }; } }
+  catch (e) { failed = true; if (e?.text) full = e.text; if (!ctl.signal.aborted && !auto) bad = { room: id, msg: e?.msg || 'The reply didn’t arrive.', retry: e?.retry ?? 1 }; }
+  const d = Date.now(), out = parse(full, h.who), st = S.cur !== id || near();
   if (out.length && bad?.room === id) bad.retry = 0;
   if (h.dm || S.rooms.some((r) => r.id === id)) list(id).push(...out.map((o) => ({ ...o, d })));
-  busy = null; save(); head(); crew(); log();
+  busy = null; save(); head(); crew(); log(auto ? st : 1);
+  if (auto && failed) LIVE.n = LIVE.max; // stop quietly until the person does something
+  plan();
 }
+const near = () => { const e = $('log'); return e.scrollHeight - e.scrollTop - e.clientHeight < 120 ? 1 : 0; };
 function send() {
   const t = $('q').value.trim(); if (!t || busy) return;
-  list(S.cur).push({ w: 'me', t, d: Date.now() }); $('q').value = ''; S.draft[S.cur] = ''; save(); ask();
+  LIVE.n = 0; list(S.cur).push({ w: 'me', t, d: Date.now() }); $('q').value = ''; S.draft[S.cur] = ''; save(); ask();
 }
 
-// Créer ou modifier un salon
+// The crew chats on its own: in a channel, when the tab is visible and nobody is typing.
+// It stops after a few rounds without any sign of life, so an idle tab doesn't run forever.
+const LIVE = { n: 0, max: ART ? 3 : 8, t: 0 };
+function plan(ms) {
+  clearTimeout(LIVE.t);
+  if (S.auto === false) return;
+  LIVE.t = setTimeout(tick, ms ?? 16000 + Math.random() * 14000);
+}
+function tick() {
+  const h = here();
+  if (busy || document.hidden || h.dm || LIVE.n >= LIVE.max || $('q').value.trim() || $('dlg').open || (ART && !granted)) return plan();
+  LIVE.n++; ask(true);
+}
+for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { LIVE.n = 0; }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) plan(6000); });
+
+// The coin: contract address pill (top right), ticker, link.
+const C = coin();
+const short = (a) => (a.length > 13 ? a.slice(0, 4) + '…' + a.slice(-4) : a);
+function coinUI() {
+  const b = $('ca');
+  b.textContent = C.ca ? 'CA · ' + short(C.ca) : 'CA · soon';
+  b.disabled = !C.ca; b.title = C.ca ? 'Copy the contract address' : 'Contract address coming soon';
+  $('tick').textContent = C.ticker ? '$' + C.ticker : '';
+  const a = $('buy'); a.hidden = !C.buyUrl; if (C.buyUrl) { a.href = C.buyUrl; a.textContent = C.buyLabel; }
+}
+$('ca').onclick = async () => {
+  if (!C.ca) return; const b = $('ca');
+  try { await navigator.clipboard.writeText(C.ca); b.textContent = 'Copied'; } catch { b.textContent = C.ca; }
+  setTimeout(coinUI, 1800);
+};
+
+// Create or edit a channel
 let ed = null;
 function open(r) {
-  ed = r; $('dt').textContent = r ? 'Modifier le salon' : 'Nouveau salon'; $('dn').value = r?.name || '';
-  $('del').hidden = !r || S.rooms.length < 2; $('ok').textContent = r ? 'Enregistrer' : 'Créer';
+  ed = r; $('dt').textContent = r ? 'Edit channel' : 'New channel'; $('dn').value = r?.name || '';
+  $('del').hidden = !r || S.rooms.length < 2; $('ok').textContent = r ? 'Save' : 'Create';
   $('ds').innerHTML = Object.keys(SYM).map((k, i) => `<label><input type="radio" name="s" value="${k}" aria-label="${k}" ${(r ? r.s === k : !i) ? 'checked' : ''}>${sym(k, 24)}</label>`).join('');
   $('dw').innerHTML = WHO.map((w) => `<label><input type="checkbox" name="w" value="${w.id}" ${!r || r.who.includes(w.id) ? 'checked' : ''}>${img(w.id)}${w.name}</label>`).join('');
-  $('dw').previousElementSibling.textContent = 'Qui est dedans';
+  $('dw').previousElementSibling.textContent = 'Who’s in';
   $('dlg').showModal();
 }
 
@@ -181,8 +221,9 @@ document.addEventListener('click', (e) => {
 $('add').onclick = () => open(); $('edit').onclick = () => open(room()); $('no').onclick = () => $('dlg').close();
 $('clear').onclick = () => {
   if (busy) return; const b = $('clear');
-  if (b.dataset.s) { S.msgs[S.cur] = []; bad = null; save(); log(); b.textContent = 'Vider'; delete b.dataset.s; }
-  else { b.dataset.s = 1; b.textContent = 'Vraiment ?'; setTimeout(() => { b.textContent = 'Vider'; delete b.dataset.s; }, 3000); }
+  const reset = () => { b.classList.remove('sure'); b.title = 'Clear messages'; b.setAttribute('aria-label', 'Clear messages'); };
+  if (b.classList.contains('sure')) { S.msgs[S.cur] = []; bad = null; save(); log(); reset(); }
+  else { b.classList.add('sure'); b.title = 'Click again to clear'; b.setAttribute('aria-label', 'Click again to clear this conversation'); setTimeout(reset, 3000); }
 };
 $('del').onclick = () => {
   if (busy?.room === ed.id) ctl.abort();
@@ -191,7 +232,7 @@ $('del').onclick = () => {
 $('df').onsubmit = (e) => {
   e.preventDefault();
   const f = new FormData(e.target), name = $('dn').value.trim(), who = f.getAll('w'); if (!name) return;
-  if (!who.length) { $('dw').querySelector('input').focus(); $('dw').previousElementSibling.textContent = 'Choisis au moins une personne'; return; }
+  if (!who.length) { $('dw').querySelector('input').focus(); $('dw').previousElementSibling.textContent = 'Pick at least one character'; return; }
   $('dlg').close();
   if (ed) { Object.assign(ed, { name, s: f.get('s'), who }); save(); draw(); }
   else { const id = 's' + Date.now(); S.rooms.push({ id, name, s: f.get('s'), who }); go(id); }
@@ -199,6 +240,7 @@ $('df').onsubmit = (e) => {
 $('f').onsubmit = (e) => { e.preventDefault(); busy ? ctl.abort() : send(); };
 $('q').oninput = () => { S.draft[S.cur] = $('q').value; save(); btn(); };
 $('q').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+$('live').onchange = () => { S.auto = $('live').checked; LIVE.n = 0; save(); S.auto ? plan(4000) : clearTimeout(LIVE.t); };
 $('menu').onclick = () => document.body.classList.add('open'); $('shade').onclick = () => document.body.classList.remove('open');
 addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('open'); });
 
@@ -209,7 +251,7 @@ const start = (d) => {
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;
-  $('q').value = S.draft[S.cur] || ''; draw();
+  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); draw(); plan(ART ? undefined : 5000);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));
 hot?.ready ? hot.ready(start) : start(hot?.data);
