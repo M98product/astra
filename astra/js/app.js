@@ -292,6 +292,14 @@ function soundUI() {
   b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on);
   b.title = on ? 'Mute the sound' : 'Turn the sound on'; b.setAttribute('aria-label', b.title);
 }
+// White by default; the round button at the bottom right inverts the colours and remembers it.
+function modeUI() {
+  const on = !!S.dark, b = $('mode');
+  document.documentElement.dataset.mode = on ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', on ? '#1c1c20' : '#ffffff');
+  b.setAttribute('aria-pressed', on); b.title = on ? 'Back to white' : 'Dark mode';
+}
+$('mode').onclick = () => { S.dark = !S.dark; save(); modeUI(); };
 $('snd').onclick = () => { S.sound = S.sound === false; save(); soundUI(); soundSet(S.sound); };
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (wantSound() && SND.ctx?.state !== 'running') soundSet(true); }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (SND.ctx) soundSet(wantSound()); });
@@ -395,7 +403,7 @@ const start = (d) => {
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;
-  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); tokUI(); draw(); splash();
+  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); modeUI(); tokUI(); draw(); splash();
   if (!ART) fetch('/api/status').then((r) => r.json()).then((j) => tokensFrom(j.tokens)).catch(() => {}); plan(ART ? undefined : 5000);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));
