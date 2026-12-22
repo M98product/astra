@@ -84,6 +84,7 @@ Ces valeurs restent côté serveur : le navigateur ne les voit jamais.
 |---|---|
 | `astra/index.html` | La page (styles compris) |
 | `astra/js/app.js` | L'interface : salons, messages, réactions |
+| `astra/js/updates.js` | La liste derrière le bouton « Updates » |
 | `astra/js/config.js` | Les réglages du coin (CA, ticker, lien) |
 | `astra/js/crew.js` | La bande : noms, spécialités, caractères, consignes. Partagé avec le serveur. |
 | `astra/img/` | Les personnages (`.webp`), l'affiche (`banner.webp`, `og.png`), l'icône |

@@ -1,5 +1,6 @@
 // Astra: the chat. All state (channels, messages) stays in the browser.
 import { WHO, W, buildPrompt, parse, coin } from './crew.js';
+import UPDATES from './updates.js';
 
 const $ = (i) => document.getElementById(i);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -235,7 +236,7 @@ function plan(ms) {
 }
 function tick() {
   const h = here();
-  if (left() <= T().limit * 0.4 || busy || document.hidden || h.dm || LIVE.n >= LIVE.max || $('q').value.trim() || $('dlg').open || (ART && !granted)) return plan();
+  if (left() <= T().limit * 0.4 || busy || document.hidden || h.dm || LIVE.n >= LIVE.max || $('q').value.trim() || $('dlg').open || $('upd').open || (ART && !granted)) return plan();
   LIVE.n++; ask(true);
 }
 for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { LIVE.n = 0; }, { passive: true });
@@ -292,6 +293,19 @@ function soundUI() {
   b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on);
   b.title = on ? 'Mute the sound' : 'Turn the sound on'; b.setAttribute('aria-label', b.title);
 }
+// Updates: the button beside the name. A dot shows until the newest one has been seen.
+const upKey = UPDATES[0] ? UPDATES[0].date + UPDATES[0].title : '';
+const upUI = () => { $('upb').hidden = !upKey; $('updot').hidden = S.seen === upKey; $('upb').setAttribute('aria-label', S.seen === upKey ? 'Updates' : 'Updates, new'); };
+$('upb').onclick = () => {
+  let last = '';
+  $('upl').innerHTML = UPDATES.map((u) => {
+    const d = u.date === last ? '' : `<time datetime="${esc(u.date)}">${esc(new Date(u.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}</time>`;
+    last = u.date; return `<li>${d}<h3>${esc(u.title)}</h3><p>${esc(u.text)}</p></li>`;
+  }).join('');
+  S.seen = upKey; save(); upUI(); $('upd').showModal(); $('upd').scrollTop = 0;
+};
+$('upd').onclick = (e) => { if (e.target === $('upd')) $('upd').close(); };
+
 // White by default; the round button at the bottom right inverts the colours and remembers it.
 function modeUI() {
   const on = !!S.dark, b = $('mode');
@@ -403,7 +417,7 @@ const start = (d) => {
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;
-  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); modeUI(); tokUI(); draw(); splash();
+  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); modeUI(); upUI(); tokUI(); draw(); splash();
   if (!ART) fetch('/api/status').then((r) => r.json()).then((j) => tokensFrom(j.tokens)).catch(() => {}); plan(ART ? undefined : 5000);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));

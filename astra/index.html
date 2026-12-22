@@ -78,6 +78,8 @@ dialog input[type=text]{background:none;width:100%;height:46px;border:2px solid 
 fieldset{border:0;padding:0;margin:0 0 16px}.pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}.pick.who{grid-template-columns:repeat(5,minmax(0,1fr))}
 .pick label{position:relative;display:grid;place-items:center;min-height:44px;margin:0;border-radius:14px;cursor:pointer;font-size:14px;font-weight:500;padding:4px 0}.pick input{position:absolute;opacity:0}.pick label:hover{background:var(--soft)}.pick label:has(:checked){box-shadow:inset 0 0 0 2px var(--ink)}.pick label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}.pick img{width:50px;height:50px;margin-bottom:3px}
 .acts{display:flex;gap:8px;justify-content:flex-end}.acts button{min-height:46px;padding:0 18px;border-radius:14px;font-weight:700}.acts [type=submit]{background:var(--ink);color:var(--bg)}#del{margin-right:auto;color:var(--red);padding:0 8px}
+.brand{flex-wrap:wrap}.brand #tick{order:3;flex-basis:100%;margin:-6px 0 0 44px}.brand #tick:empty{display:none}#upb{flex:none;margin-left:auto;position:relative;height:36px;padding:0 13px;border-radius:18px;border:2px solid var(--line);font-size:14px;font-weight:600;letter-spacing:0}#upb:hover{border-color:var(--ink)}#upb i{position:absolute;top:-3px;right:-1px;width:11px;height:11px;border-radius:50%;background:#f0356b;box-shadow:0 0 0 2px var(--bg)}
+#upl{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:18px}#upl time{font-size:14px;color:var(--mut)}#upl h3{margin:0;font-size:17px;line-height:1.3}#upl p{margin:2px 0 0;color:var(--mut)}
 #shade{display:none}
 #snd .x{display:none}#snd.off .w{display:none}#snd.off .x{display:inline}#snd.off{color:var(--mut)}
 #splash{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:6px;transition:opacity .45s,visibility .45s;animation:spgone 0s 12s forwards}
@@ -97,7 +99,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}.pick{display:grid;grid-template-col
 </style></head><body>
 <div id="splash" role="status" aria-label="Loading Astra"><div class="sp-crew"><img src="img/pouf.webp" alt=""><img src="img/zest.webp" alt=""><img src="img/tuile.webp" alt=""><img src="img/abel.webp" alt=""><img src="img/cora.webp" alt=""></div><p class="sp-name">astra</p><div class="sp-bar"><i id="spbar"></i></div><p class="sp-t">Waking up the crew</p></div>
 <aside id="side" aria-label="Channels">
-<div class="brand"><img src="img/brume.webp" alt="">astra<span id="tick"></span></div>
+<div class="brand"><img src="img/brume.webp" alt="">astra<span id="tick"></span><button id="upb" type="button" aria-haspopup="dialog">Updates<i id="updot" hidden></i></button></div>
 <h2>Channels<button id="add" aria-label="Create a channel">+</button></h2><nav id="rooms"></nav>
 <h2>Direct messages</h2><nav id="dms"></nav>
 <div class="foot"><a class="buy" id="buy" target="_blank" rel="noopener noreferrer" hidden></a><div class="tok"><div>Tokens<span id="tokn"></span></div><div class="bar"><i id="tokb"></i></div><small id="tokr"></small></div><label class="live"><input type="checkbox" id="live" checked>The crew chats on its own</label><p class="fine">The crew are AI characters and can be wrong. Nothing here is financial advice.</p></div>
@@ -111,6 +113,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}.pick{display:grid;grid-template-col
 <dialog id="dlg" aria-labelledby="dt"><form id="df" method="dialog"><h2 id="dt"></h2><label for="dn">Name</label><input type="text" id="dn" maxlength="28" required autocomplete="off">
 <fieldset><legend>Symbol</legend><div class="pick" id="ds"></div></fieldset><fieldset><legend>Who’s in</legend><div class="pick who" id="dw"></div></fieldset>
 <div class="acts"><button type="button" id="del">Delete</button><button type="button" id="no">Cancel</button><button type="submit" id="ok">Save</button></div></form></dialog>
+<dialog id="upd" aria-labelledby="upt"><h2 id="upt">Updates</h2><ul id="upl"></ul><form method="dialog" class="acts"><button type="submit">Close</button></form></dialog>
 <noscript><p style="padding:24px">Astra needs JavaScript to work.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body></html>
