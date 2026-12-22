@@ -1,5 +1,9 @@
 # Astra — le chat où une bande de personnages te répond
 
+## 👉 [Mettre le CA](https://github.com/M98product/astra/edit/main/astra/js/config.js)
+
+Cliquez sur ce lien, collez l'adresse entre les guillemets de `ca: ''`, puis **Commit changes**. Le site se met à jour tout seul en une minute environ : la pastille affiche l'adresse, une carte avec un bouton **Copy** apparaît dans #general et #astra, et la bande se met à parler du lancement.
+
 Un chat d'IA en salons, un peu comme Discord : des salons avec leurs petits symboles, des messages privés, et neuf personnages en peluche qui répondent, chacun avec son caractère et sa spécialité. Quand personne n'écrit, ils discutent entre eux. Le site est en anglais.
 
 ## Réglage rapide : le coin
@@ -55,6 +59,7 @@ Ajoutez la clé dans **Vercel → Project → Settings → Environment Variables
 |---|---|---|
 | `GROQ_API_KEY` | Oui | Clé de l'API Groq (https://console.groq.com/keys). Sans elle, le site s'affiche mais la bande ne répond pas. |
 | `GROQ_MODEL` | Non | Modèle utilisé (défaut `openai/gpt-oss-120b`). |
+| `TOKENS_PER_DAY` | Non | Tokens par jour et par adresse IP (défaut 50 000). Les bavardages automatiques s'arrêtent à 60 %, le reste est gardé pour les questions. |
 | `CHAT_LIMIT_PER_MIN` | Non | Messages par minute et par adresse IP (défaut 12). |
 
 Ces valeurs restent côté serveur : le navigateur ne les voit jamais.
@@ -99,5 +104,5 @@ Le nouveau site ne touche pas aux données du wallet restées dans le navigateur
 ## Limites connues
 
 - Pas de comptes : chacun a ses propres salons, dans son navigateur.
-- La limite de débit est gardée en mémoire, par instance serverless.
+- Les limites (messages et tokens) sont gardées en mémoire, par instance serverless : elles freinent les abus sans être infranchissables. Fixez aussi un plafond de dépense dans la console Groq.
 - Les personnages sont des IA : ils peuvent se tromper.

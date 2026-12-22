@@ -91,6 +91,7 @@ function log(stick = 1) {
   const h = here(), L = list(S.cur), b = busy?.room === S.cur ? busy : null, demo = L.some((m) => m.x);
   let x = '';
   if (!h.dm && (demo || (!L.length && !b))) x += HERO;
+  if (C.ca && (S.cur === 'general' || S.cur === 'astra')) x += `<div class="launch">${sym('piece', 30)}<div><b>The ${C.ticker ? '$' + C.ticker : 'Astra'} contract address is out</b><code>${C.ca}</code></div><button data-ca>Copy</button></div>`;
   if (demo) x += '<p class="note">Sample conversation</p>';
   if (!L.length && !b) x += `<div class="empty">${h.dm ? img(h.who[0]).replace('<img', '<img width="170"') : ''}<h2>${esc(h.name)}</h2><p>${h.dm ? `${h.name} is the one for ${W[h.who[0]].job}. Say hi, it stays between you two.` : 'Nobody has talked here yet. Start something.'}</p></div>`;
   x += L.map(mhtml).join('');
@@ -138,25 +139,31 @@ function go(id) { S.draft[S.cur] = $('q').value; S.cur = id; $('q').value = S.dr
 // inside a Claude artifact, the page asks Claude directly.
 const ART = !!window.claude?.use;
 let granted = false;
-async function reply(h, L, signal, onText, auto) {
+async function reply(h, L, signal, onText, auto, launch) {
   const msgs = L.slice(-24).map(({ w, t }) => ({ w, t }));
   if (ART) {
     ai ??= await Promise.race([window.claude.use('sample'), new Promise((r) => setTimeout(r, 20000, null))]);
     if (!ai) throw { msg: 'The crew can’t answer here. Open the page on claude.ai while signed in.' };
-    const p = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, msgs, { auto });
-    try { const res = await ai(p.system + '\n\n' + p.user, { signal, cache: false, onText: ({ text }) => onText(text) }); granted = true; return res.text; }
+    const p = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, msgs, { auto, launch });
+    let got = '';
+    try { const res = await ai(p.system + '\n\n' + p.user, { signal, cache: false, onText: ({ text }) => { got = text; onText(text); } }); granted = true; got = res.text; return res.text; }
     catch (e) {
+      got = e?.text || got;
       throw { text: e?.text, msg: e?.code === 'not_granted' ? 'Allow the page to use Claude so the crew can answer.'
         : e?.code === 'rate_limited' ? 'Too many messages at once. Give it a moment.' : 'The reply didn’t arrive.' };
-    }
+    } finally { if (got) spend((p.system.length + p.user.length + got.length) / 4); }
   }
   let r;
-  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto }) }); }
+  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto, launch: !!launch }) }); }
   catch { throw { msg: 'Can’t reach the server. Check your connection.' }; }
-  if (!r.ok) { const j = await r.json().catch(() => null); throw { msg: j?.error?.message || 'The reply didn’t arrive.', retry: r.status !== 503 }; }
-  const rd = r.body.getReader(), dec = new TextDecoder(); let full = '';
-  try { for (;;) { const { done, value } = await rd.read(); if (done) break; full += dec.decode(value, { stream: true }); onText(full); } }
-  catch { throw { text: full, msg: 'The reply was cut off.' }; }
+  if (!r.ok) { const j = await r.json().catch(() => null);
+    if (j?.error?.code === 'TOKENS') { if (!auto) spend(T().limit); throw { msg: outMsg(), retry: 0 }; }
+    throw { msg: j?.error?.message || 'The reply didn’t arrive.', retry: r.status !== 503 }; }
+  const rd = r.body.getReader(), dec = new TextDecoder(); let raw = '', full = '';
+  try { for (;;) { const { done, value } = await rd.read(); if (done) break; raw += dec.decode(value, { stream: true }); full = raw.split('\u001e')[0]; onText(full); } }
+  catch {
+    spend((3000 + full.length) / 4); throw { text: full, msg: 'The reply was cut off.' }; }
+  try { tokensFrom(JSON.parse(raw.split('\u001e')[1])); } catch {}
   return full;
 }
 // auto = nobody asked: the crew chats on its own, and a failure stays silent.
@@ -165,12 +172,14 @@ async function reply(h, L, signal, onText, auto) {
 async function ask(auto = false) {
   const h = here(), id = h.id, L = list(id);
   const call = auto ? [] : buildPrompt({ name: h.name, dm: !!h.dm }, h.who, L.slice(-1)).call;
+  // Once the contract address is posted, the crew talks about the launch: always in #astra, now and then in #general.
+  const launch = auto && !!C.ca && (id === 'astra' || (id === 'general' && LIVE.k++ % 3 === 0));
   const first = call[0] || (h.dm ? h.who[0] : null);
   bad = null; ctl = new AbortController();
   busy = { room: id, out: [], think: first || '?', talk: [] };
   head(); crew(); log(auto ? near() : 1);
   let target = '', done = false, err = null;
-  reply(h, L, ctl.signal, (t) => { target = t; }, auto)
+  reply(h, L, ctl.signal, (t) => { target = t; }, auto, launch)
     .then((t) => { target = t; }, (e) => { err = e; if (e?.text) target = e.text; })
     .finally(() => { done = true; });
   let idx = 0, chars = 0, hold = performance.now() + 1000;
@@ -211,13 +220,14 @@ async function ask(auto = false) {
 const near = () => { const e = $('log'); return e.scrollHeight - e.scrollTop - e.clientHeight < 120 ? 1 : 0; };
 function send() {
   const t = $('q').value.trim(); if (!t || busy) return;
+  if (left() <= 0) { bad = { room: S.cur, msg: outMsg(), retry: 0 }; log(); return; }
   LIVE.n = 0; list(S.cur).push({ w: 'me', t, d: Date.now() }); $('q').value = ''; S.draft[S.cur] = ''; save(); ask();
   [...document.querySelectorAll('#msgs .me')].at(-1)?.classList.add('in');
 }
 
 // The crew chats on its own: in a channel, when the tab is visible and nobody is typing.
 // It stops after a few rounds without any sign of life, so an idle tab doesn't run forever.
-const LIVE = { n: 0, max: ART ? 3 : 8, t: 0 };
+const LIVE = { k: 0, n: 0, max: ART ? 3 : 8, t: 0 };
 function plan(ms) {
   clearTimeout(LIVE.t);
   if (S.auto === false) return;
@@ -225,7 +235,7 @@ function plan(ms) {
 }
 function tick() {
   const h = here();
-  if (busy || document.hidden || h.dm || LIVE.n >= LIVE.max || $('q').value.trim() || $('dlg').open || (ART && !granted)) return plan();
+  if (left() <= T().limit * 0.4 || busy || document.hidden || h.dm || LIVE.n >= LIVE.max || $('q').value.trim() || $('dlg').open || (ART && !granted)) return plan();
   LIVE.n++; ask(true);
 }
 for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { LIVE.n = 0; }, { passive: true });
@@ -300,6 +310,23 @@ function splash() {
   });
 }
 
+// Tokens: a daily allowance. The server keeps the real count; this is the copy shown in the sidebar.
+const today = () => new Date().toISOString().slice(0, 10);
+const T = () => (S.tok?.day === today() ? S.tok : (S.tok = { day: today(), used: 0, limit: S.tok?.limit || 50000 }));
+const left = () => Math.max(0, T().limit - T().used);
+const spend = (n) => { T().used = Math.min(T().limit, T().used + Math.ceil(n)); save(); tokUI(); };
+const tokensFrom = (u) => { if (u?.limit > 0) { const t = T(); t.limit = u.limit; t.used = Math.min(u.limit, Math.max(t.used, u.used || 0)); save(); tokUI(); } };
+const refill = () => { const d = new Date(), m = Math.ceil((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - d) / 60000); return m > 90 ? Math.round(m / 60) + ' h' : m + ' min'; };
+const outMsg = () => `You’ve used all your tokens for today. They refill in ${refill()}.`;
+function tokUI() {
+  const t = T(), l = left();
+  $('tokn').textContent = l.toLocaleString('en-US') + ' left';
+  $('tokb').style.width = 100 * l / t.limit + '%';
+  $('tokb').classList.toggle('low', l < t.limit * 0.2);
+  $('tokr').textContent = `of ${t.limit.toLocaleString('en-US')} today. Refills in ${refill()}.`;
+}
+setInterval(() => tokUI(), 60000);
+
 // The coin: contract address pill (top right), ticker, link.
 const C = coin();
 const short = (a) => (a.length > 13 ? a.slice(0, 4) + '…' + a.slice(-4) : a);
@@ -332,6 +359,7 @@ document.addEventListener('click', (e) => {
   if (d.go) go(d.go);
   else if (d.w) { const q = $('q'), n = '@' + W[d.w].name + ' '; if (!q.value.includes(n.trim())) q.value = n + q.value; q.focus(); S.draft[S.cur] = q.value; btn(); }
   else if (d.k) { const m = list(S.cur)[d.i], r = (m.r ??= []), j = r.indexOf(d.k); j < 0 ? r.push(d.k) : r.splice(j, 1); save(); t.classList.toggle('on', j < 0); t.setAttribute('aria-pressed', j < 0); }
+  else if ('ca' in d) navigator.clipboard.writeText(C.ca).then(() => { t.textContent = 'Copied'; setTimeout(() => { t.textContent = 'Copy'; }, 1800); }, () => { getSelection().selectAllChildren(t.parentElement.querySelector('code')); });
   else if (t.id === 'again') ask();
 });
 $('add').onclick = () => open(); $('edit').onclick = () => open(room()); $('no').onclick = () => $('dlg').close();
@@ -367,7 +395,8 @@ const start = (d) => {
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;
-  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); draw(); splash(); plan(ART ? undefined : 5000);
+  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); tokUI(); draw(); splash();
+  if (!ART) fetch('/api/status').then((r) => r.json()).then((j) => tokensFrom(j.tokens)).catch(() => {}); plan(ART ? undefined : 5000);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));
 hot?.ready ? hot.ready(start) : start(hot?.data);

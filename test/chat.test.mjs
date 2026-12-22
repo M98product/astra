@@ -10,7 +10,8 @@ const sse = (parts) => new Response(new ReadableStream({ start(c) {
   c.close();
 } }), { status: 200 });
 const delta = (t, extra = {}) => `data: ${JSON.stringify({ choices: [{ delta: { content: t, ...extra } }] })}\n\n`;
-const read = async (s) => { let o = ''; for await (const t of s) o += t; return o; };
+const raw = async (s) => { let o = ''; for await (const t of s) o += t; return o; };
+const read = async (s) => (await raw(s)).split('\u001e')[0];
 const env = { GROQ_API_KEY: 'k' };
 const body = { room: { name: 'ideas' }, who: ['zest', 'abel'], messages: [{ w: 'me', t: 'Any idea?' }] };
 
@@ -41,7 +42,7 @@ test('clean : ne garde que les personnages connus et borne les textes', () => {
   assert.equal(c.msgs.length, 1);
   assert.equal(c.msgs[0].t.length, 4000);
   assert.equal(c.auto, false);
-  assert.deepEqual(clean(null), { room: { name: 'channel', dm: false }, who: [], msgs: [], auto: false });
+  assert.deepEqual(clean(null), { room: { name: 'channel', dm: false }, who: [], msgs: [], auto: false, launch: false });
   assert.equal(clean({ auto: true, who: ['zest', 'abel'] }).auto, true);
   assert.equal(clean({ auto: true, who: ['zest'], room: { dm: true } }).auto, false);
 });
@@ -73,7 +74,7 @@ test('open : un autre modèle ne reçoit pas reasoning_effort ; une erreur du fo
 test('routes : statut, refus, flux et limite par IP', async () => {
   _reset();
   const ok = async () => sse([delta('[[Abel]]\nDeux.'), 'data: [DONE]\n\n']);
-  assert.deepEqual((await handle('status', {}, 'a')).body, { ok: true, ai: false, model: 'openai/gpt-oss-120b' });
+  assert.deepEqual((await handle('status', {}, 'a')).body, { ok: true, ai: false, model: 'openai/gpt-oss-120b', tokens: { used: 0, limit: 50000 } });
   assert.equal((await handle('nope', env, 'a')).status, 404);
   assert.equal((await handle('chat', env, 'a', { method: 'GET' })).status, 405);
   assert.equal((await handle('chat', {}, 'a', { method: 'POST', body })).status, 503);
@@ -111,5 +112,30 @@ test('le coin : réglages vérifiés, et les consignes n’inventent rien', () =
   assert.match(none, /Contract address: not announced yet\./);
   assert.match(none, /never give financial advice or price predictions/);
   const set = buildPrompt({ name: 'astra' }, ['abel'], [{ w: 'me', t: 'ca?' }], { config: { ca: c.ca, ticker: 'astra', chain: 'Solana' } }).system;
-  assert.match(set, /ticker \$ASTRA\) on Solana\. Contract address: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU\./);
+  assert.match(set, /ticker \$ASTRA\) on Solana\. Contract address: posted\./);
+  assert.doesNotMatch(set, /7xKX/);
+});
+
+test('tokens : compte exact, estimation si absent, et refus une fois le budget épuisé', async () => {
+  _reset();
+  const e = { ...env, TOKENS_PER_DAY: '1000' };
+  const f = (n) => async () => sse([delta('[[Abel]]\nTwo.'), ...(n ? [`data: ${JSON.stringify({ choices: [], usage: { total_tokens: n } })}\n\n`] : []), 'data: [DONE]\n\n']);
+  const go = (n, extra) => handle('chat', e, 't', { method: 'POST', body: { ...body, ...extra }, fetch: f(n) });
+  assert.deepEqual(JSON.parse((await raw((await go(650)).stream)).split('\u001e')[1]), { used: 650, limit: 1000 });
+  assert.equal((await go(1, { auto: true })).body.error.code, 'TOKENS');
+  await raw((await go(0)).stream);
+  assert.ok((await handle('status', e, 't')).body.tokens.used > 1000);
+  assert.equal((await go(1)).status, 429);
+  assert.equal((await handle('status', e, 'other')).body.tokens.used, 0);
+});
+
+test('le lancement : seulement si le CA est posé, {CA} remplacé par la vraie adresse, jamais de promesse de prix', () => {
+  const ca = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU';
+  const p = (config) => buildPrompt({ name: 'astra' }, ['zest', 'abel'], [{ w: 'abel', t: 'It is ' + ca }], { auto: true, launch: true, config });
+  assert.doesNotMatch(p({}).system, /The topic is the launch/);
+  assert.match(p({ ca }).system, /The topic is the launch/);
+  assert.match(p({ ca }).system, /never about the price/);
+  assert.match(p({ ca }).user, /It is \{CA\}/);
+  assert.equal(parse('[[Zest]]\nHere: {CA}', ['zest'], { ca })[0].t, 'Here: ' + ca);
+  assert.equal(parse('[[Zest]]\nHere: {CA}', ['zest'], {})[0].t, 'Here: not announced yet');
 });

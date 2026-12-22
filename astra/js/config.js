@@ -4,7 +4,7 @@
 //  Change a value, click "Commit changes": Vercel redeploys by itself.
 // ─────────────────────────────────────────────────────────────
 export default {
-  // Contract address shown top right. Paste it between the quotes.
+  // >>> CONTRACT ADDRESS: paste it between the quotes, then "Commit changes". <<<
   // Leave empty ('') to show "CA · soon".
   ca: '',
 
