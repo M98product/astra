@@ -55,7 +55,7 @@ test('open : lit le flux, même coupé au milieu d’une ligne, et ignore le rai
   assert.equal(sent.url, 'https://api.groq.com/openai/v1/chat/completions');
   assert.equal(sent.auth, 'Bearer k');
   assert.equal(sent.body.model, 'openai/gpt-oss-120b');
-  assert.equal(sent.body.reasoning_effort, 'low');
+  assert.equal(sent.body.reasoning_effort, 'medium');
   assert.equal(sent.body.stream, true);
   assert.match(sent.body.messages[0].content, /Zest[\s\S]*Abel/);
   assert.match(sent.body.messages[1].content, /The person: Any idea\?/);
@@ -97,6 +97,7 @@ test('la bande parle toute seule : accepté sans message, consignes dédiées', 
   const r = await handle('chat', env, 'd', { method: 'POST', body: { room: { name: 'ideas' }, who: ['zest', 'abel'], messages: [], auto: true }, fetch: f });
   assert.equal(await read(r.stream), '[[Zest]]\nHey Abel.');
   assert.match(sent.messages[0].content, /Nobody is writing right now\. Two of the characters/);
+  assert.equal(sent.reasoning_effort, 'low');
   assert.match(sent.messages[1].content, /\(nothing yet\)/);
   assert.match(buildPrompt({ name: 'x' }, ['coco'], [], { auto: true }).system, /Coco thinks out loud/);
 });

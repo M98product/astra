@@ -83,7 +83,8 @@ function crew() {
     $('crew').dataset.r = S.cur + h.who;
     $('crew').innerHTML = h.who.map((id) => `<button type="button" data-w="${id}" aria-label="Call ${W[id].name}" title="${W[id].name}, ${W[id].job}">${img(id)}</button>`).join('');
   }
-  for (const b of $('crew').children) b.className = t.includes(b.dataset.w) ? 'talk' : '';
+  const b = busy?.room === S.cur ? busy : null;
+  for (const el of $('crew').children) el.className = !b ? '' : b.think ? (b.think === '?' || b.think === el.dataset.w ? 'ponder' : '') : t.includes(el.dataset.w) ? 'talk' : '';
 }
 const HERO = '<figure class="hero"><img src="img/banner.webp" width="1500" height="640" alt="The whole Astra crew under the name astra"></figure>';
 function log(stick = 1) {
@@ -93,10 +94,28 @@ function log(stick = 1) {
   if (demo) x += '<p class="note">Sample conversation</p>';
   if (!L.length && !b) x += `<div class="empty">${h.dm ? img(h.who[0]).replace('<img', '<img width="170"') : ''}<h2>${esc(h.name)}</h2><p>${h.dm ? `${h.name} is the one for ${W[h.who[0]].job}. Say hi, it stays between you two.` : 'Nobody has talked here yet. Start something.'}</p></div>`;
   x += L.map(mhtml).join('');
-  if (b) x += b.out.map((m) => mhtml(m, -1)).join('');
+  if (b) x += '<div id="stream"></div>';
   if (bad?.room === S.cur) x += `<div class="err" role="alert"><span>${esc(bad.msg)}</span>${bad.retry ? '<button id="again">Try again</button>' : ''}</div>`;
   $('msgs').innerHTML = x;
+  if (b) paint();
   if (stick) $('log').scrollTop = 1e9;
+}
+// While a reply is being revealed, only the nodes that change are touched: no flicker, and new messages slide in.
+const node = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
+const thinking = (w) => `<div class="m think in">${W[w] ? img(w) : '<span class="who"></span>'}<div><b class="n">${W[w] ? W[w].name : 'The crew'}</b><span class="mut"> is thinking</span><span class="dots"><i></i><i></i><i></i></span></div></div>`;
+function paint() {
+  const box = $('stream'); if (!box || !busy) return;
+  let th = box.querySelector(':scope > .think');
+  const nodes = [...box.children].filter((n) => n !== th);
+  while (nodes.length > busy.out.length) nodes.pop().remove();
+  busy.out.forEach((m, i) => {
+    let n = nodes[i];
+    if (!n || n._w !== m.w) { const e = node(mhtml(m, -1)); e.classList.add('in'); e._w = m.w; n ? n.replaceWith(e) : box.insertBefore(e, th); nodes[i] = n = e; }
+    if (n._t !== m.t) { n._t = m.t; n.querySelector('.t').innerHTML = md(m.t); }
+  });
+  const who = busy.think;
+  if (!who) { th?.remove(); return; }
+  if (!th || th._w !== who) { const e = node(thinking(who)); e._w = who; th ? th.replaceWith(e) : box.append(e); }
 }
 function head() {
   const h = here();
@@ -141,22 +160,48 @@ async function reply(h, L, signal, onText, auto) {
   return full;
 }
 // auto = nobody asked: the crew chats on its own, and a failure stays silent.
+// The text arrives fast. It is revealed at a steady pace, with a pause to think before each speaker.
 async function ask(auto = false) {
   const h = here(), id = h.id, L = list(id);
   const call = auto ? [] : buildPrompt({ name: h.name, dm: !!h.dm }, h.who, L.slice(-1)).call;
+  const first = call[0] || (h.dm ? h.who[0] : null);
   bad = null; ctl = new AbortController();
-  busy = { room: id, out: [], talk: call.length ? call : h.dm ? h.who : [] };
+  busy = { room: id, out: [], think: first || '?', talk: [] };
   head(); crew(); log(auto ? near() : 1);
-  let full = '', failed = false;
-  const show = (text) => {
-    if (!text.includes('[[') && text.length < 40) return;
-    full = text; busy.out = parse(text, h.who); if (busy.out.length) busy.talk = [busy.out.at(-1).w];
-    if (S.cur === id) { const st = near(); crew(); log(st); }
-  };
-  try { full = await reply(h, L, ctl.signal, show, auto); if (!parse(full, h.who).length) { failed = true; if (!auto) bad = { room: id, msg: 'No reply this time.', retry: 1 }; } }
-  catch (e) { failed = true; if (e?.text) full = e.text; if (!ctl.signal.aborted && !auto) bad = { room: id, msg: e?.msg || 'The reply didn’t arrive.', retry: e?.retry ?? 1 }; }
-  const d = Date.now(), out = parse(full, h.who), st = S.cur !== id || near();
-  if (out.length && bad?.room === id) bad.retry = 0;
+  let target = '', done = false, err = null;
+  reply(h, L, ctl.signal, (t) => { target = t; }, auto)
+    .then((t) => { target = t; }, (e) => { err = e; if (e?.text) target = e.text; })
+    .finally(() => { done = true; });
+  let idx = 0, chars = 0, hold = performance.now() + 600;
+  await new Promise((res) => {
+    const step = () => {
+      if (ctl.signal.aborted) return res();
+      const now = performance.now(), all = parse(target, h.who), cur = all[idx];
+      if (!cur) { if (done) return res(); }
+      else if (now >= hold) {
+        if (chars < cur.t.length) {
+          chars = Math.min(cur.t.length, chars + Math.max(3, Math.ceil((cur.t.length - chars) / 45)));
+          const sp = cur.t.indexOf(' ', chars); if (sp > 0 && sp - chars < 9) chars = sp;
+        } else if (idx < all.length - 1) { idx++; chars = 0; hold = now + 700 + Math.random() * 500; }
+        else if (done) return res();
+      }
+      const now2 = all[idx];
+      busy.out = all.slice(0, idx).concat(now2 && chars ? [{ w: now2.w, t: now2.t.slice(0, chars) }] : []);
+      busy.think = !now2 ? first || '?' : chars ? null : now2.w;
+      busy.talk = now2 ? [now2.w] : [];
+      if (S.cur === id) { const st = near(); crew(); paint(); if (st) $('log').scrollTop = 1e9; }
+      setTimeout(step, 33);
+    };
+    step();
+  });
+  const stopped = ctl.signal.aborted;
+  const out = stopped ? busy.out.filter((o) => o.t.trim()) : parse(target, h.who);
+  const failed = !!err || !out.length;
+  if (!stopped && !auto) {
+    if (err) bad = { room: id, msg: err.msg || 'The reply didn’t arrive.', retry: out.length ? 0 : err.retry ?? 1 };
+    else if (!out.length) bad = { room: id, msg: 'No reply this time.', retry: 1 };
+  }
+  const d = Date.now(), st = S.cur !== id || near();
   if (h.dm || S.rooms.some((r) => r.id === id)) list(id).push(...out.map((o) => ({ ...o, d })));
   busy = null; save(); head(); crew(); log(auto ? st : 1);
   if (auto && failed) LIVE.n = LIVE.max; // stop quietly until the person does something
@@ -166,6 +211,7 @@ const near = () => { const e = $('log'); return e.scrollHeight - e.scrollTop - e
 function send() {
   const t = $('q').value.trim(); if (!t || busy) return;
   LIVE.n = 0; list(S.cur).push({ w: 'me', t, d: Date.now() }); $('q').value = ''; S.draft[S.cur] = ''; save(); ask();
+  [...document.querySelectorAll('#msgs .me')].at(-1)?.classList.add('in');
 }
 
 // The crew chats on its own: in a channel, when the tab is visible and nobody is typing.
