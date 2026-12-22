@@ -6,6 +6,11 @@
 export default [
   {
     date: '2026-12-22',
+    title: 'The crew has a life now',
+    text: 'The characters know each other: they have running jokes, old bets and small disagreements. Every day brings a new episode in three parts, the same for everyone, at the top of #general.',
+  },
+  {
+    date: '2026-12-22',
     title: 'Docs added',
     text: 'There is now a Docs button next to Updates. It explains how the chat, channels and tokens work, what happens to your messages, and holds the legal notice, privacy information and terms.',
   },

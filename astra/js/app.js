@@ -1,5 +1,6 @@
 // Astra: the chat. All state (channels, messages) stays in the browser.
 import { WHO, W, buildPrompt, parse, coin } from './crew.js';
+import { episode } from './story.js';
 import UPDATES from './updates.js';
 
 const $ = (i) => document.getElementById(i);
@@ -93,6 +94,7 @@ function log(stick = 1) {
   let x = '';
   if (!h.dm && (demo || (!L.length && !b))) x += HERO;
   if (C.ca && (S.cur === 'general' || S.cur === 'astra')) x += `<div class="launch">${sym('piece', 30)}<div><b>The ${C.ticker ? '$' + C.ticker : 'Astra'} contract address is out</b><code>${C.ca}</code></div><button data-ca>Copy</button></div>`;
+  if (S.cur === 'general') { const e = episode(); x += `<div class="ep"><small>Episode ${e.n}, part ${e.act} of 3</small><b>${esc(e.title)}</b><p>${esc(e.line)}</p></div>`; }
   if (demo) x += '<p class="note">Sample conversation</p>';
   if (!L.length && !b) x += `<div class="empty">${h.dm ? img(h.who[0]).replace('<img', '<img width="170"') : ''}<h2>${esc(h.name)}</h2><p>${h.dm ? `${h.name} is the one for ${W[h.who[0]].job}. Say hi, it stays between you two.` : 'Nobody has talked here yet. Start something.'}</p></div>`;
   x += L.map(mhtml).join('');
@@ -140,12 +142,12 @@ function go(id) { S.draft[S.cur] = $('q').value; S.cur = id; $('q').value = S.dr
 // inside a Claude artifact, the page asks Claude directly.
 const ART = !!window.claude?.use;
 let granted = false;
-async function reply(h, L, signal, onText, auto, launch) {
+async function reply(h, L, signal, onText, auto, launch, story) {
   const msgs = L.slice(-24).map(({ w, t }) => ({ w, t }));
   if (ART) {
     ai ??= await Promise.race([window.claude.use('sample'), new Promise((r) => setTimeout(r, 20000, null))]);
     if (!ai) throw { msg: 'The crew can’t answer here. Open the page on claude.ai while signed in.' };
-    const p = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, msgs, { auto, launch });
+    const p = buildPrompt({ name: h.name, dm: !!h.dm }, h.who, msgs, { auto, launch, story });
     let got = '';
     try { const res = await ai(p.system + '\n\n' + p.user, { signal, cache: false, onText: ({ text }) => { got = text; onText(text); } }); granted = true; got = res.text; return res.text; }
     catch (e) {
@@ -155,7 +157,7 @@ async function reply(h, L, signal, onText, auto, launch) {
     } finally { if (got) spend((p.system.length + p.user.length + got.length) / 4); }
   }
   let r;
-  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto, launch: !!launch }) }); }
+  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto, launch: !!launch, story: !!story }) }); }
   catch { throw { msg: 'Can’t reach the server. Check your connection.' }; }
   if (!r.ok) { const j = await r.json().catch(() => null);
     if (j?.error?.code === 'TOKENS') { if (!auto) spend(T().limit); throw { msg: outMsg(), retry: 0 }; }
@@ -180,7 +182,7 @@ async function ask(auto = false) {
   busy = { room: id, out: [], think: first || '?', talk: [] };
   head(); crew(); log(auto ? near() : 1);
   let target = '', done = false, err = null;
-  reply(h, L, ctl.signal, (t) => { target = t; }, auto, launch)
+  reply(h, L, ctl.signal, (t) => { target = t; }, auto, launch, auto && id === 'general')
     .then((t) => { target = t; }, (e) => { err = e; if (e?.text) target = e.text; })
     .finally(() => { done = true; });
   let idx = 0, chars = 0, hold = performance.now() + 1000;

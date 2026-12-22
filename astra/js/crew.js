@@ -1,6 +1,7 @@
 // The Astra crew. Shared file: the browser uses it for display,
 // the server (lib/chat.js) uses it to write the instructions sent to the model.
 import CONFIG from './config.js';
+import { BONDS, JOKES, episode } from './story.js';
 
 export const WHO = [
   { id: 'pouf', name: 'Pouf', job: 'a bit of everything', tone: 'a white cloud who is always delighted; warm, reassuring, straight to the point, takes general questions' },
@@ -29,13 +30,14 @@ export function coin(c = CONFIG) {
 }
 
 // room: { name, dm } ; who: ids present ; msgs: [{ w: 'me' | id, t }] ; auto: nobody asked, the crew chats on its own
-export function buildPrompt(room, who, msgs, { auto = false, launch = false, config = CONFIG } = {}) {
+export function buildPrompt(room, who, msgs, { auto = false, launch = false, story = false, config = CONFIG } = {}) {
   const here = who.filter((i) => W[i]);
   const last = auto ? '' : (msgs.at(-1)?.t || '').toLowerCase();
   const call = here.filter((i) => last.includes('@' + W[i].name.toLowerCase()));
   const c = coin(config);
   const news = launch && !!c.ca;
-  const topic = news ? ' The topic is the launch: the Astra coin is out and its contract address is posted.' : '';
+  const topic = news ? ' The topic is the launch: the Astra coin is out and its contract address is posted.'
+    : auto && story ? ' The topic is today’s episode, described below: play this moment of it, without telling the ending.' : '';
   const rule = (auto
     ? (here.length > 1
       ? 'Nobody is writing right now. Two of the characters present keep the channel alive by chatting with each other: 2 or 3 short messages in total, on the channel’s topic or bouncing off the last messages, never repeating what was already said. The last one may ask the reader a question.'
@@ -43,10 +45,17 @@ export function buildPrompt(room, who, msgs, { auto = false, launch = false, con
     : call.length ? `Reply only as: ${call.map((i) => W[i].name).join(', ')}.`
     : room.dm ? `Only ${W[here[0]].name} replies.`
     : 'Pick the character best placed to answer. A second one joins only if it truly adds something else.') + topic;
+  const bonds = BONDS.filter(([a, b]) => here.includes(a) && here.includes(b));
+  const ep = episode();
   const system = `You voice a crew of plush characters in Astra, a chat with channels. Channel: "${room.name}"${room.dm ? ' (direct message)' : ''}.
 Characters present:
 ${here.map((i) => `- ${W[i].name}: speciality ${W[i].job}; ${W[i].tone}`).join('\n')}
-
+${here.length > 1 ? `
+How they get on:
+${bonds.map((x) => '- ' + x[2]).join('\n')}
+Running jokes: ${JOKES}.
+Today’s episode: "${ep.title}". ${ep.past.length ? `Earlier: ${ep.past.join(' ')} ` : ''}Now: ${ep.line}
+` : ''}
 About the coin: Astra is also the home of a coin${c.ticker ? ` (ticker $${c.ticker})` : ''}${c.chain ? ` on ${c.chain}` : ''}. Contract address: ${c.ca ? 'posted. It is in the pill at the top right of the page, one click copies it' : 'not announced yet'}.${c.buyUrl ? ` Official link: ${c.buyUrl}` : ''} That is everything you know about it.
 
 Rules:
@@ -54,6 +63,7 @@ Rules:
 - Start each turn with a line [[Name]], then the message. Write nothing before the first [[Name]].
 - Chat tone: natural, short, useful. Reply in the language the person writes in; English by default. No assistant boilerplate, no emoji, no headings. Being right comes first; personality stays light.
 - Keep the conversation flowing: build on what was just said, refer back to earlier messages when it helps, and never restart from zero or repeat a greeting.
+- Let the characters disagree, tease each other and call back to a joke when it fits, always with affection. When someone asks for help, help first: at most one short aside, and none if the subject is serious.
 - Think before answering: check the facts and the arithmetic, and show the reasoning in one short line when it helps.
 - If you do not know, or the information may have changed, say so plainly.
 - Money and crypto: never give financial advice or price predictions, and never tell anyone to buy, sell or hold anything. State only the coin facts listed above. Never invent a price, a listing, a market cap, a partnership, a team or a roadmap. If asked, say you cannot advise and that people should do their own research.

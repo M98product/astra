@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WHO, buildPrompt, parse, coin } from '../astra/js/crew.js';
+import { WHO, W, buildPrompt, parse, coin } from '../astra/js/crew.js';
+import { BONDS, episode } from '../astra/js/story.js';
 import { clean, open } from '../lib/chat.js';
 import { handle, _reset } from '../lib/router.js';
 
@@ -42,7 +43,7 @@ test('clean : ne garde que les personnages connus et borne les textes', () => {
   assert.equal(c.msgs.length, 1);
   assert.equal(c.msgs[0].t.length, 4000);
   assert.equal(c.auto, false);
-  assert.deepEqual(clean(null), { room: { name: 'channel', dm: false }, who: [], msgs: [], auto: false, launch: false });
+  assert.deepEqual(clean(null), { room: { name: 'channel', dm: false }, who: [], msgs: [], auto: false, launch: false, story: false });
   assert.equal(clean({ auto: true, who: ['zest', 'abel'] }).auto, true);
   assert.equal(clean({ auto: true, who: ['zest'], room: { dm: true } }).auto, false);
 });
@@ -138,4 +139,14 @@ test('le lancement : seulement si le CA est posé, {CA} remplacé par la vraie a
   assert.match(p({ ca }).user, /It is \{CA\}/);
   assert.equal(parse('[[Zest]]\nHere: {CA}', ['zest'], { ca })[0].t, 'Here: ' + ca);
   assert.equal(parse('[[Zest]]\nHere: {CA}', ['zest'], {})[0].t, 'Here: not announced yet');
+});
+
+test('épisodes : trois parties par jour, les mêmes pour tous ; relations valides', () => {
+  const d = Date.UTC(2026, 11, 22);
+  assert.deepEqual([0, 9, 20].map((h) => episode(d + h * 36e5).act), [1, 2, 3]);
+  assert.equal(episode(d + 864e5).n, 2); assert.equal(episode(d + 12 * 864e5).title, episode(d).title); assert.ok(episode(0).line);
+  for (const [a, b] of BONDS) assert.ok(W[a] && W[b]);
+  const p = buildPrompt({ name: 'general' }, ['abel', 'zest'], [], { auto: true, story: true }).system;
+  assert.match(p, /today’s episode, described below/); assert.match(p, /owes him four euros/); assert.doesNotMatch(p, /Tuile’s commas/);
+  assert.doesNotMatch(buildPrompt({ name: 'Coco', dm: true }, ['coco'], [{ w: 'me', t: 'hi' }]).system, /Today’s episode/);
 });
