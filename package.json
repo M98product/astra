@@ -1,8 +1,8 @@
 {
-  "name": "astrawall",
+  "name": "astra",
   "private": true,
   "type": "module",
-  "description": "Astrawall — le pare-feu IA de votre wallet sur Solana",
+  "description": "Astra — le chat où une bande de personnages te répond",
   "engines": { "node": ">=18" },
   "scripts": {
     "dev": "node scripts/dev.mjs",
