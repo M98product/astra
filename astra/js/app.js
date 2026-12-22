@@ -160,7 +160,8 @@ async function reply(h, L, signal, onText, auto) {
   return full;
 }
 // auto = nobody asked: the crew chats on its own, and a failure stays silent.
-// The text arrives fast. It is revealed at a steady pace, with a pause to think before each speaker.
+// The text arrives fast. It is revealed letter by letter at a calm pace (about 35 a second,
+// a little faster on long messages), with a pause to think before each speaker.
 async function ask(auto = false) {
   const h = here(), id = h.id, L = list(id);
   const call = auto ? [] : buildPrompt({ name: h.name, dm: !!h.dm }, h.who, L.slice(-1)).call;
@@ -172,7 +173,8 @@ async function ask(auto = false) {
   reply(h, L, ctl.signal, (t) => { target = t; }, auto)
     .then((t) => { target = t; }, (e) => { err = e; if (e?.text) target = e.text; })
     .finally(() => { done = true; });
-  let idx = 0, chars = 0, hold = performance.now() + 600;
+  let idx = 0, chars = 0, hold = performance.now() + 1000;
+  const tidy = (t) => (t.split('**').length % 2 ? t : t.replace(/\*\*(?![\s\S]*\*\*)/, '')); // no stray ** while a bold word is half written
   await new Promise((res) => {
     const step = () => {
       if (ctl.signal.aborted) return res();
@@ -180,17 +182,16 @@ async function ask(auto = false) {
       if (!cur) { if (done) return res(); }
       else if (now >= hold) {
         if (chars < cur.t.length) {
-          chars = Math.min(cur.t.length, chars + Math.max(3, Math.ceil((cur.t.length - chars) / 45)));
-          const sp = cur.t.indexOf(' ', chars); if (sp > 0 && sp - chars < 9) chars = sp;
-        } else if (idx < all.length - 1) { idx++; chars = 0; hold = now + 700 + Math.random() * 500; }
+          chars = Math.min(cur.t.length, chars + Math.max(1, Math.ceil((cur.t.length - chars) / 260)));
+        } else if (idx < all.length - 1) { idx++; chars = 0; hold = now + 1100 + Math.random() * 700; }
         else if (done) return res();
       }
       const now2 = all[idx];
-      busy.out = all.slice(0, idx).concat(now2 && chars ? [{ w: now2.w, t: now2.t.slice(0, chars) }] : []);
+      busy.out = all.slice(0, idx).concat(now2 && chars ? [{ w: now2.w, t: tidy(now2.t.slice(0, chars)) }] : []);
       busy.think = !now2 ? first || '?' : chars ? null : now2.w;
       busy.talk = now2 ? [now2.w] : [];
       if (S.cur === id) { const st = near(); crew(); paint(); if (st) $('log').scrollTop = 1e9; }
-      setTimeout(step, 33);
+      setTimeout(step, 28);
     };
     step();
   });
@@ -229,6 +230,75 @@ function tick() {
 }
 for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { LIVE.n = 0; }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) plan(6000); });
+
+// A quiet ambient sound, made in the browser (no audio file): two soft chords that breathe in turn
+// and a few slow chimes. On by default. Browsers only let sound start after a first tap or key press.
+const SND = { ctx: null, out: null };
+function soundInit() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (SND.ctx || !AC) return;
+  const ctx = (SND.ctx = new AC()), out = (SND.out = ctx.createGain());
+  out.gain.value = 0;
+  const bus = ctx.createBiquadFilter(); bus.type = 'lowpass'; bus.frequency.value = 1300;
+  const echo = ctx.createDelay(1), back = ctx.createGain(), wet = ctx.createGain();
+  echo.delayTime.value = 0.43; back.gain.value = 0.4; wet.gain.value = 0.5;
+  bus.connect(out); bus.connect(echo); echo.connect(back); back.connect(echo); echo.connect(wet); wet.connect(out); out.connect(ctx.destination);
+  const pads = [[130.81, 196.0, 246.94, 329.63], [174.61, 220.0, 261.63, 329.63]].map((chord, k) => { // Cmaj7, Fmaj7
+    const g = ctx.createGain(); g.gain.value = k ? 0 : 0.5; g.connect(bus);
+    for (const f of chord) for (const d of [-5, 5]) {
+      const o = ctx.createOscillator(), v = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f; o.detune.value = d; v.gain.value = 0.1; o.connect(v); v.connect(g); o.start();
+    }
+    return g;
+  });
+  let k = 0;
+  setInterval(() => {
+    if (ctx.state !== 'running') return;
+    const t = ctx.currentTime; k ^= 1;
+    pads.forEach((g, i) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(i === k ? 0.5 : 0, t + 8); });
+  }, 15000);
+  const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  const chime = () => {
+    if (ctx.state === 'running') {
+      const t = ctx.currentTime + 0.05, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = notes[(Math.random() * notes.length) | 0];
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.08, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 3.6);
+    }
+    setTimeout(chime, 3000 + Math.random() * 5000);
+  };
+  chime();
+}
+function soundSet(on) {
+  if (on) soundInit();
+  const c = SND.ctx; if (!c) return;
+  const fade = (to, s) => { const t = c.currentTime; SND.out.gain.cancelScheduledValues(t); SND.out.gain.setValueAtTime(SND.out.gain.value, t); SND.out.gain.linearRampToValueAtTime(to, t + s); };
+  if (on) c.resume().then(() => fade(0.17, 3)).catch(() => {});
+  else { fade(0, 0.35); setTimeout(() => { if (!wantSound()) c.suspend().catch(() => {}); }, 450); }
+}
+const wantSound = () => S.sound !== false && !document.hidden;
+function soundUI() {
+  const on = S.sound !== false, b = $('snd');
+  b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on);
+  b.title = on ? 'Mute the sound' : 'Turn the sound on'; b.setAttribute('aria-label', b.title);
+}
+$('snd').onclick = () => { S.sound = S.sound === false; save(); soundUI(); soundSet(S.sound); };
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (wantSound() && SND.ctx?.state !== 'running') soundSet(true); }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (SND.ctx) soundSet(wantSound()); });
+
+// The loading page: stays until the crew's pictures and the font are in (at least a moment, at most 7 s).
+function splash() {
+  const el = $('splash'); if (!el) return;
+  const srcs = [...WHO.map((w) => `img/${w.id}.webp`), 'img/banner.webp'], bar = $('spbar');
+  let n = 0; const one = () => { n++; bar.style.width = Math.round(8 + 92 * n / (srcs.length + 1)) + '%'; };
+  const waits = srcs.map((src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => { one(); ok(); }; i.src = src; }));
+  waits.push((document.fonts?.ready || Promise.resolve()).then(one));
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  Promise.race([Promise.all([...waits, wait(1500)]), wait(7000)]).then(() => {
+    bar.style.width = '100%';
+    setTimeout(() => { el.classList.add('done'); setTimeout(() => el.remove(), 600); }, 300);
+  });
+}
 
 // The coin: contract address pill (top right), ticker, link.
 const C = coin();
@@ -297,7 +367,7 @@ const start = (d) => {
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;
-  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); draw(); plan(ART ? undefined : 5000);
+  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); draw(); splash(); plan(ART ? undefined : 5000);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));
 hot?.ready ? hot.ready(start) : start(hot?.data);
