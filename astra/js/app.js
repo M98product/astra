@@ -311,6 +311,16 @@ $('spm').onkeydown = (e) => {
 };
 addEventListener('pointerdown', (e) => { if (!e.target.closest('.spd')) spdOpen(false); });
 
+// Chats survive closing the page: everything is saved as it happens. If the page closes while someone
+// is answering, what was already written is kept too.
+addEventListener('pagehide', () => {
+  if (!S) return;
+  S.draft[S.cur] = $('q').value;
+  const part = busy ? busy.out.filter((o) => o.t.trim()) : [], keep = S.msgs;
+  if (part.length) S.msgs = { ...keep, [busy.room]: [...(keep[busy.room] || []), ...part.map((o) => ({ ...o, d: Date.now() }))] };
+  save(); S.msgs = keep;
+});
+
 // Updates: the button beside the name. A dot shows until the newest one has been seen.
 const upKey = UPDATES[0] ? UPDATES[0].date + UPDATES[0].title : '';
 const upUI = () => { $('upb').hidden = !upKey; $('updot').hidden = S.seen === upKey; $('upb').setAttribute('aria-label', S.seen === upKey ? 'Updates' : 'Updates, new'); };
@@ -431,7 +441,9 @@ const start = (d) => {
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;
-  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); modeUI(); upUI(); spdUI(); tokUI(); draw(); splash();
+  $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); modeUI(); upUI(); spdUI(); tokUI();
+  const lost = list(S.cur).at(-1); if (lost?.w === 'me' && !lost.x) bad = { room: S.cur, msg: 'The page closed before the crew could answer.', retry: 1 };
+  draw(); splash(); navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear the chats when it needs space
   if (!ART) fetch('/api/status').then((r) => r.json()).then((j) => tokensFrom(j.tokens)).catch(() => {}); plan(ART ? undefined : 5000);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));

@@ -6,6 +6,11 @@
 export default [
   {
     date: '2026-12-22',
+    title: 'Your chats stay with you',
+    text: 'Close the page, come back later, and everything is where you left it: channels, messages, even the text you had not sent. If you leave while a character is answering, what they already wrote is kept. Chats are saved in your browser, on this device.',
+  },
+  {
+    date: '2026-12-22',
     title: 'Choose your speed',
     text: 'A new setting under the Send button. High gives short, quick answers and saves tokens. Medium is for everyday questions. Low lets the crew think longer for a fuller answer, and uses more tokens.',
   },
