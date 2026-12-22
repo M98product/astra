@@ -358,7 +358,7 @@ function splash() {
 
 // Tokens: a daily allowance. The server keeps the real count; this is the copy shown in the sidebar.
 const today = () => new Date().toISOString().slice(0, 10);
-const T = () => (S.tok?.day === today() ? S.tok : (S.tok = { day: today(), used: 0, limit: S.tok?.limit || 50000 }));
+const T = () => (S.tok?.day === today() ? S.tok : (S.tok = { day: today(), used: 0, limit: S.tok?.limit || 30000 }));
 const left = () => Math.max(0, T().limit - T().used);
 const spend = (n) => { T().used = Math.min(T().limit, T().used + Math.ceil(n)); save(); tokUI(); };
 const tokensFrom = (u) => { if (u?.limit > 0) { const t = T(); t.limit = u.limit; t.used = Math.min(u.limit, Math.max(t.used, u.used || 0)); save(); tokUI(); } };

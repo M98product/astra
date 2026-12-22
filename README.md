@@ -63,7 +63,7 @@ Ajoutez la clé dans **Vercel → Project → Settings → Environment Variables
 |---|---|---|
 | `GROQ_API_KEY` | Oui | Clé de l'API Groq (https://console.groq.com/keys). Sans elle, le site s'affiche mais la bande ne répond pas. |
 | `GROQ_MODEL` | Non | Modèle utilisé (défaut `openai/gpt-oss-120b`). |
-| `TOKENS_PER_DAY` | Non | Tokens par jour et par visiteur (défaut 50 000). Une même connexion internet est plafonnée à dix fois ce chiffre. Les bavardages automatiques s'arrêtent à 60 %, le reste est gardé pour les questions. |
+| `TOKENS_PER_DAY` | Non | Tokens par jour et par visiteur (défaut 30 000). Une même connexion internet est plafonnée à dix fois ce chiffre. Les bavardages automatiques s'arrêtent à 60 %, le reste est gardé pour les questions. |
 | `CHAT_LIMIT_PER_MIN` | Non | Messages par minute et par visiteur (défaut 12). |
 
 Ces valeurs restent côté serveur : le navigateur ne les voit jamais.

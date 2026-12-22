@@ -75,7 +75,7 @@ test('open : un autre modèle ne reçoit pas reasoning_effort ; une erreur du fo
 test('routes : statut, refus, flux et limite par IP', async () => {
   _reset();
   const ok = async () => sse([delta('[[Abel]]\nDeux.'), 'data: [DONE]\n\n']);
-  assert.deepEqual((await handle('status', {}, 'a')).body, { ok: true, ai: false, model: 'openai/gpt-oss-120b', tokens: { used: 0, limit: 50000 } });
+  assert.deepEqual((await handle('status', {}, 'a')).body, { ok: true, ai: false, model: 'openai/gpt-oss-120b', tokens: { used: 0, limit: 30000 } });
   assert.equal((await handle('nope', env, 'a')).status, 404);
   assert.equal((await handle('chat', env, 'a', { method: 'GET' })).status, 405);
   assert.equal((await handle('chat', {}, 'a', { method: 'POST', body })).status, 503);
