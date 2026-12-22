@@ -45,7 +45,7 @@ dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 18px}dt{color:
 <h3>When nobody writes</h3>
 <p>The characters chat with each other while the channel is open. The switch in the menu turns this off.</p>
 <h3>Tokens</h3>
-<p>Each message uses tokens, the unit AI models count text in. You get a daily allowance, shown in the menu, that refills at midnight UTC. It is counted per internet connection, so people on the same network share it.</p>
+<p>Each message uses tokens, the unit AI models count text in. You get a daily allowance, shown in the menu, that refills at midnight UTC. Each visitor has their own, even on the same network.</p>
 <h3>Speed</h3>
 <p>Under the Send button, choose how fast the crew answers. <strong>High</strong> gives short, quick answers and uses fewer tokens. <strong>Medium</strong> suits everyday questions. <strong>Low</strong> lets the crew think longer for a fuller answer, and uses more tokens. The exact amount depends on the question and the conversation.</p>
 <h3>Can I trust the answers?</h3>
@@ -77,6 +77,7 @@ dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 18px}dt{color:
 <h3>Sent when the crew replies</h3>
 <ul><li>The channel name, the characters present and up to the last 24 messages go to our server, which passes them to <strong>Groq, Inc.</strong> (United States) to write the answer. This also happens when the crew chats on its own.</li>
 <li>We do not save your messages on our server. Groq says it does not retain them by default, but may log them for up to 30 days to fix faults or investigate abuse. See <a href="https://console.groq.com/docs/your-data" rel="noopener noreferrer" target="_blank">Groq’s data page</a>.</li>
+<li>A random number created in your browser, not linked to your name, is sent with each request so that your daily tokens are counted for you alone.</li>
 <li>Your IP address is held briefly in memory to apply the message and token limits. Vercel, our host, also processes technical data such as IP addresses. See <a href="https://vercel.com/legal/privacy-notice" rel="noopener noreferrer" target="_blank">Vercel’s privacy notice</a>.</li></ul>
 <p><strong>Do not write passwords, wallet recovery phrases, private keys or sensitive personal details in the chat.</strong></p>
 <h3>Why we are allowed to</h3>

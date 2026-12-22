@@ -158,10 +158,29 @@ test('vitesse : règle la réflexion et le plafond de tokens, sans toucher au ba
   assert.ok(lo.max_completion_tokens > me.max_completion_tokens && me.max_completion_tokens > hi.max_completion_tokens);
   assert.match(hi.messages[0].content, /Quick mode/); assert.match(lo.messages[0].content, /Take your time/); assert.doesNotMatch(me.messages[0].content, /Quick mode|Take your time/);
   assert.equal(clean({ speed: 'constructor' }).speed, 'medium');
-  const a = await run({ speed: 'low', auto: true }); assert.equal(a.reasoning_effort, 'low'); assert.equal(a.max_completion_tokens, 1200);
+  const a = await run({ speed: 'low', auto: true }); assert.equal(a.reasoning_effort, 'low'); assert.equal(a.max_completion_tokens, 1000);
 });
 
 test('parse : enlève un « : » en trop au début, mais garde un « :) »', () => {
   assert.equal(parse('[[Zest]]: Un quiz.', ['zest'])[0].t, 'Un quiz.');
   assert.equal(parse('[[Zest]] :) salut', ['zest'])[0].t, ':) salut');
+});
+
+test('chaque visiteur a son propre budget, même sur la même connexion ; l’IP garde un plafond haut', async () => {
+  _reset();
+  const e = { ...env, TOKENS_PER_DAY: '1000' }, f = async () => sse([delta('[[Abel]]\nOk.'), `data: ${JSON.stringify({ choices: [], usage: { total_tokens: 1000 } })}\n\n`]);
+  const id = (n) => n.toString(16).padStart(32, '0'), go = (n) => handle('chat', e, 'wifi', { method: 'POST', body, fetch: f, visitor: id(n) });
+  await raw((await go(1)).stream);
+  assert.equal((await go(1)).body.error.code, 'TOKENS');
+  assert.equal((await go(2)).status, 200);
+  assert.equal((await handle('status', e, 'wifi', { visitor: id(3) })).body.tokens.used, 0);
+  assert.equal((await handle('status', e, 'autre', { visitor: id(1) })).body.tokens.used, 1000);
+  for (let i = 10; i < 19; i++) await raw((await go(i)).stream);
+  assert.equal((await go(99)).body.error.code, 'NETWORK');
+});
+
+test('modèle saturé : passe au second, sauf si un modèle est imposé', async () => {
+  const run = async (e) => { const seen = []; const r = await open(e, clean(body), undefined, async (u, o) => { seen.push(JSON.parse(o.body).model); return seen.length > 1 ? sse([delta('[[Zest]] ok')]) : new Response('{}', { status: 429 }); }); return [seen, r.ok]; };
+  assert.deepEqual(await run(env), [['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], true]);
+  assert.deepEqual(await run({ ...env, GROQ_MODEL: 'x' }), [['x'], false]);
 });

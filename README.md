@@ -33,7 +33,11 @@ Les personnages ne connaissent du coin que ces valeurs. Ils ont pour consigne de
 
 Dans un salon, le personnage le mieux placé répond. Pour en appeler un, on clique dessus ou on écrit `@Tuile`.
 
-**La bande parle toute seule** : dans un salon, si l'onglet est visible et que personne n'écrit, deux personnages échangent quelques messages toutes les 15 à 30 secondes. Ça s'arrête après 8 échanges sans signe de vie (pour ne pas consommer la clé d'API sur un onglet oublié) et ça reprend au premier clic. L'interrupteur « The crew chats on its own » le coupe.
+**La bande parle toute seule** : dans un salon, si l'onglet est visible et que personne n'écrit, deux personnages échangent quelques messages toutes les 30 à 50 secondes. Ça s'arrête après 5 échanges sans signe de vie (pour ne pas consommer la clé d'API sur un onglet oublié) et ça reprend au premier clic. L'interrupteur « The crew chats on its own » le coupe.
+
+## Si le site dit « The crew is talking to a lot of people »
+
+C'est la limite de votre compte **Groq**, partagée par tous les visiteurs. Le plan gratuit donne 8 000 tokens par minute et 200 000 par jour pour chaque modèle. Passez au plan **Developer** sur https://console.groq.com/settings/billing/plans et fixez-y un plafond de dépense. Aucun changement de code n'est nécessaire.
 
 ## Lancer le projet
 
@@ -59,8 +63,8 @@ Ajoutez la clé dans **Vercel → Project → Settings → Environment Variables
 |---|---|---|
 | `GROQ_API_KEY` | Oui | Clé de l'API Groq (https://console.groq.com/keys). Sans elle, le site s'affiche mais la bande ne répond pas. |
 | `GROQ_MODEL` | Non | Modèle utilisé (défaut `openai/gpt-oss-120b`). |
-| `TOKENS_PER_DAY` | Non | Tokens par jour et par adresse IP (défaut 50 000). Les bavardages automatiques s'arrêtent à 60 %, le reste est gardé pour les questions. |
-| `CHAT_LIMIT_PER_MIN` | Non | Messages par minute et par adresse IP (défaut 12). |
+| `TOKENS_PER_DAY` | Non | Tokens par jour et par visiteur (défaut 50 000). Une même connexion internet est plafonnée à dix fois ce chiffre. Les bavardages automatiques s'arrêtent à 60 %, le reste est gardé pour les questions. |
+| `CHAT_LIMIT_PER_MIN` | Non | Messages par minute et par visiteur (défaut 12). |
 
 Ces valeurs restent côté serveur : le navigateur ne les voit jamais.
 

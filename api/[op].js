@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   const timer = setTimeout(() => ctl.abort(), 55000);
   res.on('close', () => { if (!res.writableEnded) ctl.abort(); });
   try {
-    const out = await handle(op, process.env, ip, { method: req.method, body, signal: ctl.signal });
+    const out = await handle(op, process.env, ip, { method: req.method, body, signal: ctl.signal, visitor: String(req.headers['x-visitor'] || '') });
     res.setHeader('Cache-Control', 'no-store, no-transform');
     if (!out.stream) { res.status(out.status).json(out.body); return; }
     res.statusCode = 200;

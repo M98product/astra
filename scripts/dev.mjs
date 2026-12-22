@@ -25,7 +25,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST') { const chunks = []; for await (const c of req) chunks.push(c); try { body = JSON.parse(Buffer.concat(chunks).toString() || 'null'); } catch { body = null; } }
     const ctl = new AbortController();
     res.on('close', () => { if (!res.writableEnded) ctl.abort(); });
-    const out = await handle(url.pathname.slice(5), process.env, req.socket.remoteAddress || 'local', { method: req.method, body, signal: ctl.signal });
+    const out = await handle(url.pathname.slice(5), process.env, req.socket.remoteAddress || 'local', { method: req.method, body, signal: ctl.signal, visitor: String(req.headers['x-visitor'] || '') });
     if (!out.stream) { res.writeHead(out.status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(out.body)); return; }
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
     try { for await (const t of out.stream) res.write(t); } catch { /* flux coupé */ }

@@ -157,7 +157,7 @@ async function reply(h, L, signal, onText, auto, launch, story) {
     } finally { if (got) spend((p.system.length + p.user.length + got.length) / 4); }
   }
   let r;
-  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto, launch: !!launch, story: !!story, speed: S.speed }) }); }
+  try { r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json', 'x-visitor': S.vid }, signal, body: JSON.stringify({ room: { name: h.name, dm: !!h.dm }, who: h.who, messages: msgs, auto: !!auto, launch: !!launch, story: !!story, speed: S.speed }) }); }
   catch { throw { msg: 'Can’t reach the server. Check your connection.' }; }
   if (!r.ok) { const j = await r.json().catch(() => null);
     if (j?.error?.code === 'TOKENS') { if (!auto) spend(T().limit); throw { msg: outMsg(), retry: 0 }; }
@@ -230,11 +230,11 @@ function send() {
 
 // The crew chats on its own: in a channel, when the tab is visible and nobody is typing.
 // It stops after a few rounds without any sign of life, so an idle tab doesn't run forever.
-const LIVE = { k: 0, n: 0, max: ART ? 3 : 8, t: 0 };
+const LIVE = { k: 0, n: 0, max: ART ? 3 : 5, t: 0 };
 function plan(ms) {
   clearTimeout(LIVE.t);
   if (S.auto === false) return;
-  LIVE.t = setTimeout(tick, ms ?? 16000 + Math.random() * 14000);
+  LIVE.t = setTimeout(tick, ms ?? 30000 + Math.random() * 20000);
 }
 function tick() {
   const h = here();
@@ -441,11 +441,13 @@ const start = (d) => {
   for (const k in S.msgs) for (const m of S.msgs[k]) if (m.w !== 'me' && m.t) m.t = noColon(m.t); // older saved messages
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
+  // A random id for this browser, so that the daily allowance is counted per person and not per internet connection.
+  if (!/^[a-f0-9]{32}$/.test(S.vid || '')) { S.vid = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join(''); delete S.tok; save(); }
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;
   $('q').value = S.draft[S.cur] || ''; $('live').checked = S.auto !== false; coinUI(); soundUI(); modeUI(); upUI(); spdUI(); tokUI();
   const lost = list(S.cur).at(-1); if (lost?.w === 'me' && !lost.x) bad = { room: S.cur, msg: 'The page closed before the crew could answer.', retry: 1 };
   draw(); splash(); navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear the chats when it needs space
-  if (!ART) fetch('/api/status').then((r) => r.json()).then((j) => tokensFrom(j.tokens)).catch(() => {}); plan(ART ? undefined : 5000);
+  if (!ART) fetch('/api/status', { headers: { 'x-visitor': S.vid } }).then((r) => r.json()).then((j) => tokensFrom(j.tokens)).catch(() => {}); plan(ART ? undefined : 5000);
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));
 hot?.ready ? hot.ready(start) : start(hot?.data);
