@@ -160,3 +160,8 @@ test('vitesse : règle la réflexion et le plafond de tokens, sans toucher au ba
   assert.equal(clean({ speed: 'constructor' }).speed, 'medium');
   const a = await run({ speed: 'low', auto: true }); assert.equal(a.reasoning_effort, 'low'); assert.equal(a.max_completion_tokens, 1200);
 });
+
+test('parse : enlève un « : » en trop au début, mais garde un « :) »', () => {
+  assert.equal(parse('[[Zest]]: Un quiz.', ['zest'])[0].t, 'Un quiz.');
+  assert.equal(parse('[[Zest]] :) salut', ['zest'])[0].t, ':) salut');
+});

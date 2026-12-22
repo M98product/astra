@@ -1,5 +1,5 @@
 // Astra: the chat. All state (channels, messages) stays in the browser.
-import { WHO, W, buildPrompt, parse, coin } from './crew.js';
+import { WHO, W, buildPrompt, parse, coin, noColon } from './crew.js';
 import { episode } from './story.js';
 import UPDATES from './updates.js';
 
@@ -438,6 +438,7 @@ const start = (d) => {
   try { S = d?.S || JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (!S?.rooms?.length) S = seed();
   S = structuredClone(S); S.draft ??= {}; S.msgs ??= {};
+  for (const k in S.msgs) for (const m of S.msgs[k]) if (m.w !== 'me' && m.t) m.t = noColon(m.t); // older saved messages
   for (const r of S.rooms) r.who = (r.who || []).filter((i) => W[i]);
   S.rooms = S.rooms.filter((r) => r.who.length); if (!S.rooms.length) S = seed();
   if (!room() && !W[S.cur?.slice(3)]) S.cur = S.rooms[0].id;

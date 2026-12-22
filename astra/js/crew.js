@@ -80,11 +80,14 @@ ${auto ? 'Nobody is writing. Keep the channel alive as instructed.' : 'Write wha
   return { system, user, call };
 }
 
+// The model sometimes writes "[[Zest]]: …": drop that leading colon (but keep a ":)").
+export const noColon = (s) => s.trim().replace(/^[:：](?![()])\s*/, '');
+
 // "[[Zest]]\n…\n[[Abel]]\n…" → [{ w: 'zest', t }, { w: 'abel', t }]
 export function parse(text, who, config = CONFIG) {
   const out = [], re = /\[\[\s*([^\]]+?)\s*\]\]/g;
   let m, cur = null, at = 0;
-  const push = (end) => { const s = text.slice(at, end).trim(); if (s) out.push({ w: cur || who[0], t: s }); };
+  const push = (end) => { const s = noColon(text.slice(at, end)); if (s) out.push({ w: cur || who[0], t: s }); };
   while ((m = re.exec(text))) {
     push(m.index);
     cur = who.find((i) => W[i].name.toLowerCase() === m[1].toLowerCase()) || who[0];
