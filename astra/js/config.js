@@ -18,4 +18,14 @@ export default {
   // Leave buyUrl empty to hide the button.
   buyUrl: '',
   buyLabel: 'Get the coin',
+
+  // LEGAL NOTICE, shown on the Docs page. Fill this in before launch: the law asks who runs the site.
+  legal: {
+    name: '',      // your name, or the company's
+    director: '',  // the person responsible for what is published
+    address: '',
+    email: '',
+    phone: '',     // hidden when empty
+    company: '',   // SIRET or company number, hidden when empty
+  },
 };

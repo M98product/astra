@@ -131,7 +131,7 @@ function head() {
 function btn() {
   const on = !!busy, q = $('q');
   $('go').textContent = on ? 'Stop' : 'Send'; $('go').disabled = !on && !q.value.trim();
-  q.style.height = '42px'; q.style.height = Math.min(160, q.scrollHeight) + 'px';
+  q.style.height = '42px'; q.style.height = Math.min(160, q.scrollHeight) + 'px'; q.style.overflowY = q.scrollHeight > 160 ? 'auto' : 'hidden';
 }
 function draw() { side(); head(); crew(); log(); }
 function go(id) { S.draft[S.cur] = $('q').value; S.cur = id; $('q').value = S.draft[id] || ''; document.body.classList.remove('open'); save(); draw(); plan(7000); }
@@ -297,11 +297,7 @@ function soundUI() {
 const upKey = UPDATES[0] ? UPDATES[0].date + UPDATES[0].title : '';
 const upUI = () => { $('upb').hidden = !upKey; $('updot').hidden = S.seen === upKey; $('upb').setAttribute('aria-label', S.seen === upKey ? 'Updates' : 'Updates, new'); };
 $('upb').onclick = () => {
-  let last = '';
-  $('upl').innerHTML = UPDATES.map((u) => {
-    const d = u.date === last ? '' : `<time datetime="${esc(u.date)}">${esc(new Date(u.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}</time>`;
-    last = u.date; return `<li>${d}<h3>${esc(u.title)}</h3><p>${esc(u.text)}</p></li>`;
-  }).join('');
+  $('upl').innerHTML = UPDATES.map((u) => `<li><time datetime="${esc(u.date)}">${esc(new Date(u.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))}</time><h3>${esc(u.title)}</h3><p>${esc(u.text)}</p></li>`).join('');
   S.seen = upKey; save(); upUI(); $('upd').showModal(); $('upd').scrollTop = 0;
 };
 $('upd').onclick = (e) => { if (e.target === $('upd')) $('upd').close(); };

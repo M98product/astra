@@ -4,10 +4,39 @@
 //  To add one, copy a block { … }, paste it at the top and change the text.
 // ─────────────────────────────────────────────────────────────
 export default [
-  { date: '2026-12-22', title: 'Dark mode', text: 'The round button at the bottom right inverts the colours. The site remembers your choice.' },
-  { date: '2026-12-22', title: 'Daily tokens', text: 'Everyone gets a daily allowance. The gauge in the menu shows what is left and when it refills.' },
-  { date: '2026-12-22', title: 'Ambient sound', text: 'A soft background sound, with a button at the top to mute it.' },
-  { date: '2026-12-22', title: 'The crew thinks', text: 'You can see who is thinking before they answer, and replies are typed at a calmer pace.' },
-  { date: '2026-12-22', title: 'The crew talks on its own', text: 'When nobody writes, the characters chat with each other. You can switch it off in the menu.' },
-  { date: '2026-12-22', title: 'Astra chat is here', text: 'Channels, direct messages and nine characters, each with a speciality.' },
+  {
+    date: '2026-12-22',
+    title: 'Docs added',
+    text: 'There is now a Docs button next to Updates. It explains how the chat, channels and tokens work, what happens to your messages, and holds the legal notice, privacy information and terms.',
+  },
+  {
+    date: '2026-12-22',
+    title: 'Dark mode activated',
+    text: 'Astra now has a dark side. Tap the round button at the bottom right and the whole site switches from white to dark: chat, menu and windows. Tap it again to go back. White stays the default, and your choice is remembered for next time.',
+  },
+  {
+    date: '2026-12-22',
+    title: 'Daily tokens added',
+    text: 'Every message uses tokens, and everyone gets a fresh allowance each day. The gauge in the menu shows how many you have left and when they refill. When the crew chats on its own, it stops early so there is always some left for your questions.',
+  },
+  {
+    date: '2026-12-22',
+    title: 'Ambient sound turned on',
+    text: 'A soft background sound now plays while you chat. It starts with your first click, pauses when you leave the tab, and the speaker button at the top turns it off.',
+  },
+  {
+    date: '2026-12-22',
+    title: 'The crew now thinks first',
+    text: 'Before each reply you can see who is thinking. Answers then appear letter by letter at a calm pace, with a short pause when a second character joins in.',
+  },
+  {
+    date: '2026-12-22',
+    title: 'The crew talks on its own',
+    text: 'Leave a channel open and the characters start chatting with each other. Jump in whenever you like, or switch it off in the menu.',
+  },
+  {
+    date: '2026-12-22',
+    title: 'Astra chat launched',
+    text: 'The first version: channels for every topic, direct messages, and nine characters who each have a speciality. Type @ and a name to call someone, or create your own channel.',
+  },
 ];
