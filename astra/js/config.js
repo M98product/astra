@@ -6,7 +6,7 @@
 export default {
   // >>> CONTRACT ADDRESS: paste it between the quotes, then "Commit changes". <<<
   // Leave empty ('') to show "CA · soon".
-  ca: '',
+  ca: 'AoEG4DT2RUdr7aHRwcAjaRTyQ5FtV8Xf5rnGvzhtx2rs',
 
   // Ticker without the $, for example 'ASTRA'. Leave empty to hide it.
   ticker: '',
